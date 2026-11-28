@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchTestimonials } from "@/lib/api";
-import { motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 
 interface Testimonial {
@@ -115,10 +114,9 @@ export const TestimonialsSection = () => {
   return (
     <section
       id="testimonials"
-      className="bg-[#F8F6FF] py-20 md:py-24 font-sans overflow-hidden border-t border-zinc-100"
+      className="bg-[#F8F6FF] py-20 md:py-24 font-sans border-t border-zinc-100"
     >
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-        {/* Header Row */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
             <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#6B7280] mb-3">
@@ -136,13 +134,12 @@ export const TestimonialsSection = () => {
               Real feedback from businesses we&apos;ve helped launch, design, and scale.
             </p>
 
-            {/* Swipe / Scroll Controls */}
             <div className="flex items-center gap-2.5 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => scroll("left")}
                 aria-label="Scroll reviews left"
-                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-all duration-200 shadow-sm"
+                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -150,7 +147,7 @@ export const TestimonialsSection = () => {
                 type="button"
                 onClick={() => scroll("right")}
                 aria-label="Scroll reviews right"
-                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-all duration-200 shadow-sm"
+                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -158,22 +155,18 @@ export const TestimonialsSection = () => {
           </div>
         </div>
 
-        {/* Horizontal Swipeable Review Cards */}
+        {/* Horizontal Swipeable Review Cards (snap-locked, zero wobble) */}
         <div
           ref={scrollRef}
-          className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 no-scrollbar cursor-grab active:cursor-grabbing"
+          className="flex gap-5 overflow-x-auto snap-x snap-mandatory touch-pan-x pb-4 no-scrollbar"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          {testimonials.map((item, idx) => (
-            <motion.div
+          {testimonials.map((item) => (
+            <div
               key={item._id}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: idx * 0.06 }}
-              className="snap-start flex-shrink-0 w-[85vw] sm:w-[360px] lg:w-[400px] bg-white rounded-[24px] p-7 border border-zinc-200/80 shadow-[0_8px_28px_-12px_rgba(52,35,108,0.10)] flex flex-col justify-between"
+              className="snap-start snap-always flex-shrink-0 w-[85vw] sm:w-[360px] lg:w-[400px] bg-white rounded-[24px] p-7 border border-zinc-200/80 shadow-[0_8px_28px_-12px_rgba(52,35,108,0.10)] flex flex-col justify-between"
             >
               <div>
-                {/* Rating Stars */}
                 <div className="flex items-center gap-1 mb-5">
                   {Array.from({ length: item.rating || 5 }).map((_, i) => (
                     <Star
@@ -183,7 +176,6 @@ export const TestimonialsSection = () => {
                   ))}
                 </div>
 
-                {/* Quote (5 lines default + Read more ->) */}
                 <div className="mb-7">
                   <p
                     className={`text-sm sm:text-[15px] text-[#374151] leading-relaxed ${
@@ -209,13 +201,13 @@ export const TestimonialsSection = () => {
                 </div>
               </div>
 
-              {/* Author */}
               <div className="flex items-center gap-3.5 pt-5 border-t border-zinc-100">
                 {item.image ? (
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="w-11 h-11 rounded-full object-cover flex-shrink-0"
+                    draggable={false}
+                    className="w-11 h-11 rounded-full object-cover flex-shrink-0 select-none"
                   />
                 ) : (
                   <AvatarInitials name={item.name} />
@@ -230,7 +222,7 @@ export const TestimonialsSection = () => {
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

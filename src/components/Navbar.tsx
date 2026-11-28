@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -194,19 +193,14 @@ export const Navbar = () => {
       </div>
 
       {/* Mobile Menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className={`md:hidden overflow-hidden border-t ${
-              isLightBar
-                ? "bg-white/95 backdrop-blur-lg border-black/10"
-                : "bg-[#0a0616]/95 backdrop-blur-lg border-white/10"
-            }`}
-          >
+      {mobileOpen && (
+        <div
+          className={`md:hidden overflow-hidden border-t transition-all duration-200 ${
+            isLightBar
+              ? "bg-white/95 backdrop-blur-lg border-black/10"
+              : "bg-[#0a0616]/95 backdrop-blur-lg border-white/10"
+          }`}
+        >
             <div className="px-6 py-5 flex flex-col gap-3">
               {navLinks.map((link) => {
                 if (link.label === "Services") {
@@ -272,9 +266,8 @@ export const Navbar = () => {
                 );
               })}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </header>
   );
 };
