@@ -1,323 +1,341 @@
 import { useState } from "react";
-import logo from "@/assets/crevionads_logo.png";
-import bgImage from "@/assets/hero-bg.webp";
-import { Facebook, Instagram, Linkedin, Send, MapPin, Phone, Mail, CheckCircle } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
+
+interface TechTool {
+  name: string;
+  icon?: string;
+  svg?: JSX.Element;
+}
+
+const techTools: TechTool[] = [
+  {
+    name: "Adobe Photoshop",
+    svg: (
+      <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+        <rect width="24" height="24" rx="5" fill="#001E36" />
+        <text x="4.2" y="16.5" fill="#31A8FF" fontSize="11.5" fontWeight="800" fontFamily="sans-serif">
+          Ps
+        </text>
+      </svg>
+    ),
+  },
+  {
+    name: "Adobe Illustrator",
+    svg: (
+      <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+        <rect width="24" height="24" rx="5" fill="#330000" />
+        <text x="5.2" y="16.5" fill="#FF9A00" fontSize="11.5" fontWeight="800" fontFamily="sans-serif">
+          Ai
+        </text>
+      </svg>
+    ),
+  },
+  { name: "Figma", icon: "https://cdn.simpleicons.org/figma/F24E1E" },
+  {
+    name: "Canva",
+    svg: (
+      <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+        <circle cx="12" cy="12" r="11" fill="#00C4CC" />
+        <path
+          d="M15.2 14.3c-.7 1.1-1.9 1.8-3.3 1.8-2.2 0-3.8-1.7-3.8-4.1 0-2.5 1.7-4.2 3.9-4.2 1.4 0 2.5.6 3.1 1.6l-1.5.9c-.3-.5-.9-.9-1.6-.9-1.2 0-2.1 1-2.1 2.6 0 1.5.9 2.5 2.1 2.5.8 0 1.4-.4 1.8-1l1.4.8z"
+          fill="#FFFFFF"
+        />
+      </svg>
+    ),
+  },
+  {
+    name: "CapCut",
+    svg: (
+      <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+        <path d="M5 7l10 5-10 5V7z" stroke="#111111" strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M19 7l-10 5 10 5V7z" stroke="#111111" strokeWidth="2.2" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  { name: "Claude AI", icon: "https://cdn.simpleicons.org/anthropic/191919" },
+  { name: "Antigravity", icon: "https://cdn.simpleicons.org/googlegemini/4285F4" },
+  {
+    name: "AWS",
+    svg: (
+      <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+        <path
+          d="M6.5 13.5c3.5 2.4 7.8 2.4 11.2.2"
+          stroke="#FF9900"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M16.2 12.6l2.1.6-.7 2"
+          stroke="#FF9900"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <text x="4.5" y="11" fill="#232F3E" fontSize="7.5" fontWeight="800" fontFamily="sans-serif">
+          AWS
+        </text>
+      </svg>
+    ),
+  },
+  { name: "Namecheap", icon: "https://cdn.simpleicons.org/namecheap/DE3723" },
+  { name: "Vercel", icon: "https://cdn.simpleicons.org/vercel/000000" },
+  { name: "React", icon: "https://cdn.simpleicons.org/react/61DAFB" },
+  { name: "Next.js", icon: "https://cdn.simpleicons.org/nextdotjs/000000" },
+  { name: "Node.js", icon: "https://cdn.simpleicons.org/nodedotjs/339933" },
+  { name: "Google Analytics", icon: "https://cdn.simpleicons.org/googleanalytics/E37400" },
+  { name: "Google Search Console", icon: "https://cdn.simpleicons.org/googlesearchconsole/458CF5" },
+  { name: "Semrush", icon: "https://cdn.simpleicons.org/semrush/FF642D" },
+  { name: "Meta Ads", icon: "https://cdn.simpleicons.org/meta/0467DF" },
+  { name: "Google Ads", icon: "https://cdn.simpleicons.org/googleads/4285F4" },
+  { name: "WordPress", icon: "https://cdn.simpleicons.org/wordpress/21759B" },
+  { name: "Shopify", icon: "https://cdn.simpleicons.org/shopify/7AB55C" },
+];
+
+const socialLinks = [
+  {
+    label: "LinkedIn",
+    url: "https://www.linkedin.com/company/crevion-ads/",
+  },
+  {
+    label: "Instagram",
+    url: "https://www.instagram.com/crevion.ads?utm_source=qr",
+  },
+  {
+    label: "Facebook",
+    url: "https://www.facebook.com/share/193DC9qBVu/?mibextid=wwXIfr",
+  },
+];
 
 export const Footer = () => {
-  const [form, setForm] = useState({ firstName: "", lastName: "", phone: "", email: "", message: "" });
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [showMap, setShowMap] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.email && !form.phone) return;
-    setLoading(true);
-
-    const body = `Name: ${form.firstName} ${form.lastName}%0APhone: ${form.phone}%0AMessage: ${form.message}`;
-    const mailtoLink = `mailto:crevionads@gmail.com?subject=New Enquiry from ${encodeURIComponent(form.firstName + " " + form.lastName)}&body=${body}`;
-
-    setTimeout(() => {
-      window.open(mailtoLink, "_blank");
-      setSubmitted(true);
-      setLoading(false);
-    }, 600);
-  };
   return (
-    <footer className="relative bg-[#05030A] pt-20 pb-8 overflow-hidden font-sans border-t border-white/5">
-      {/* Background Image & Overlay Grid */}
-      <div
-        className="absolute inset-0 opacity-40 mix-blend-color-dodge pointer-events-none"
-        style={{
-          backgroundImage: `url(${bgImage})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center bottom",
-        }}
-      />
-      <div
-        className="absolute inset-0 opacity-[0.08] pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(#8A32C6 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
+    <footer id="contact" className="bg-[#FFD500] text-[#111111] font-sans overflow-hidden">
+      {/* ── Tools Train Animation Strip (Icons Only) ── */}
+      <div className="border-b border-[#111111]/15 bg-[#FFE14D]/60 py-4 overflow-hidden">
+        <div className="animate-marquee-train items-center gap-6">
+          {[...techTools, ...techTools].map((tool, index) => (
+            <div
+              key={`${tool.name}-${index}`}
+              title={tool.name}
+              className="w-11 h-11 rounded-full bg-white/95 border border-[#111111]/10 shadow-sm flex items-center justify-center flex-shrink-0 transition-transform duration-200 hover:scale-110"
+            >
+              {tool.svg ? (
+                tool.svg
+              ) : (
+                <img
+                  src={tool.icon}
+                  alt={tool.name}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                  className="w-5 h-5 object-contain"
+                />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
 
-      {/* Soft Gradient Overlay for depth */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#05030A] via-[#05030A]/90 to-transparent pointer-events-none" />
-      <div className="absolute -top-40 left-1/4 w-[400px] h-[400px] bg-purple-900/10 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-        {/* Top Section: Contact & Form */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 mb-16">
-          {/* Left Column: Contact details (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col justify-center">
-            <h2 className="text-3xl font-extrabold text-white mb-8 tracking-tight font-display">
-              Let's Create Something <span className="bg-gradient-to-r from-amber-400 to-purple-400 bg-clip-text text-transparent">Extraordinary</span>
+      {/* ── Main Footer Content ── */}
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 pt-16 pb-10">
+        {/* Top Row: LET'S CONNECT + CTA */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-14 border-b border-[#111111]/15">
+          <div className="lg:col-span-6">
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] text-[#111111] mb-4 uppercase">
+              Let&apos;s Connect
             </h2>
-
-            <div className="space-y-6">
-              {/* Location */}
-              <div 
-                onClick={() => setShowMap(true)} 
-                className="flex gap-4 items-start group cursor-pointer hover:bg-white/[0.02] p-2 -m-2 rounded-xl transition-all duration-300"
-                title="Click to view map location"
-              >
-                <div className="w-10 h-10 rounded-xl bg-purple-950/40 border border-purple-800/30 flex items-center justify-center text-amber-400 group-hover:bg-purple-900/40 group-hover:border-purple-500/40 transition-all duration-300 flex-shrink-0">
-                  <MapPin size={18} />
-                </div>
-                <div>
-                  <p className="text-zinc-500 text-[10px] uppercase font-bold tracking-wider mb-0.5">Location</p>
-                  <p className="text-zinc-200 text-sm font-medium hover:text-[#F4CE45] transition-colors leading-snug">
-                    1st Floor, KPM Arcade, Calicut Rd, Valanchery, Kerala 676552
-                  </p>
-                  <p className="text-zinc-500 text-[11px] font-normal mt-0.5">Plus Code: V3QC+VP</p>
-                </div>
-              </div>
-
-              {/* Contact numbers */}
-              <div className="flex gap-4 items-start group">
-                <div className="w-10 h-10 rounded-xl bg-purple-950/40 border border-purple-800/30 flex items-center justify-center text-amber-400 group-hover:bg-purple-900/40 group-hover:border-purple-500/40 transition-all duration-300">
-                  <Phone size={18} />
-                </div>
-                <div>
-                  <p className="text-zinc-500 text-[10px] uppercase font-bold tracking-wider mb-1">WhatsApp & Call</p>
-                  <div className="flex flex-col gap-1.5">
-                    <a
-                      href="https://wa.me/918113908262"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-zinc-200 text-sm hover:text-[#25D366] transition-colors font-medium flex items-center gap-1.5"
-                    >
-                      <span>🇮🇳 +91 81139 08262</span>
-                    </a>
-                    <a
-                      href="https://wa.me/971542545909"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-zinc-200 text-sm hover:text-[#25D366] transition-colors font-medium flex items-center gap-1.5"
-                    >
-                      <span>🇦🇪 +971 54 254 5909</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Email */}
-              <div className="flex gap-4 items-start group">
-                <div className="w-10 h-10 rounded-xl bg-purple-950/40 border border-purple-800/30 flex items-center justify-center text-amber-400 group-hover:bg-purple-900/40 group-hover:border-purple-500/40 transition-all duration-300">
-                  <Mail size={18} />
-                </div>
-                <div>
-                  <p className="text-zinc-500 text-[10px] uppercase font-bold tracking-wider mb-0.5">Email Support</p>
-                  <a
-                    href="mailto:crevionads@gmail.com"
-                    className="text-zinc-200 text-sm hover:text-[#F4CE45] transition-colors font-medium"
-                  >
-                    crevionads@gmail.com
-                  </a>
-                </div>
-              </div>
-            </div>
+            <p className="text-sm sm:text-base text-[#111111]/80 max-w-md leading-relaxed mb-7 font-medium">
+              Ready to turn your idea into a digital experience? Share your goals with us, and let&apos;s start building something meaningful together.
+            </p>
+            <a
+              href="https://wa.me/918113908262?text=Hi%20I%20would%20like%20to%20start%20a%20project%20with%20CrevionAds"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-[#34236C] hover:bg-[#231550] text-white font-bold text-sm tracking-wide transition-all duration-200 shadow-lg hover:scale-[1.02]"
+            >
+              Start a Project
+            </a>
           </div>
 
-          {/* Right Column: Dynamic Form (7 cols) */}
-          <div className="lg:col-span-7 relative group">
-            {/* Soft glowing purple overlay behind form card */}
-            <div className="absolute -inset-1 bg-gradient-to-tr from-purple-600/10 to-amber-500/5 rounded-3xl blur-md opacity-70 group-hover:opacity-100 transition duration-1000" />
-
-            <div className="relative bg-[#0a0616]/75 border border-white/5 rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl">
-              <h3 className="text-xl font-bold text-white mb-6 font-display tracking-tight text-center">
-                Send Us a <span className="text-[#F4CE45]">Message</span>
-              </h3>
-
-              <form className="space-y-4" onSubmit={handleSubmit}>
-                {submitted ? (
-                  <div className="flex flex-col items-center justify-center py-10 gap-4 text-center">
-                    <CheckCircle className="w-12 h-12 text-green-400" strokeWidth={1.5} />
-                    <p className="text-white font-bold text-base">Message Sent!</p>
-                    <p className="text-zinc-400 text-xs font-light max-w-xs">
-                      Your email client will open with a pre-filled message. We'll get back to you within 24 hours.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => { setSubmitted(false); setForm({ firstName: "", lastName: "", phone: "", email: "", message: "" }); }}
-                      className="mt-2 text-xs text-zinc-500 hover:text-white underline transition-colors"
-                    >
-                      Send another message
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-zinc-400 text-xs mb-1.5 font-medium ml-1">First Name</label>
-                        <input
-                          type="text"
-                          name="firstName"
-                          value={form.firstName}
-                          onChange={handleChange}
-                          required
-                          className="w-full bg-white/[0.02] border border-white/5 rounded-xl px-4 py-2.5 text-white text-xs focus:outline-none focus:border-[#8A32C6]/50 focus:bg-white/[0.04] transition-all duration-300 placeholder:text-zinc-600"
-                          placeholder="John"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-zinc-400 text-xs mb-1.5 font-medium ml-1">Last Name</label>
-                        <input
-                          type="text"
-                          name="lastName"
-                          value={form.lastName}
-                          onChange={handleChange}
-                          className="w-full bg-white/[0.02] border border-white/5 rounded-xl px-4 py-2.5 text-white text-xs focus:outline-none focus:border-[#8A32C6]/50 focus:bg-white/[0.04] transition-all duration-300 placeholder:text-zinc-600"
-                          placeholder="Doe"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-zinc-400 text-xs mb-1.5 font-medium ml-1">Phone Number</label>
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={form.phone}
-                        onChange={handleChange}
-                        required
-                        className="w-full bg-white/[0.02] border border-white/5 rounded-xl px-4 py-2.5 text-white text-xs focus:outline-none focus:border-[#8A32C6]/50 focus:bg-white/[0.04] transition-all duration-300 placeholder:text-zinc-600"
-                        placeholder="+91 99999 99999"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-zinc-400 text-xs mb-1.5 font-medium ml-1">Email Address</label>
-                      <input
-                        type="email"
-                        name="email"
-                        value={form.email}
-                        onChange={handleChange}
-                        required
-                        className="w-full bg-white/[0.02] border border-white/5 rounded-xl px-4 py-2.5 text-white text-xs focus:outline-none focus:border-[#8A32C6]/50 focus:bg-white/[0.04] transition-all duration-300 placeholder:text-zinc-600"
-                        placeholder="john@example.com"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-zinc-400 text-xs mb-1.5 font-medium ml-1">Your Message</label>
-                      <textarea
-                        name="message"
-                        value={form.message}
-                        onChange={handleChange}
-                        rows={3}
-                        required
-                        className="w-full bg-white/[0.02] border border-white/5 rounded-xl px-4 py-2.5 text-white text-xs focus:outline-none focus:border-[#8A32C6]/50 focus:bg-white/[0.04] transition-all duration-300 resize-none placeholder:text-zinc-600"
-                        placeholder="Tell us about your project..."
-                      />
-                    </div>
-
-                    <div className="pt-1">
-                      <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full py-3 bg-[#F4CE45] hover:bg-[#ffe374] disabled:opacity-70 text-[#05030A] font-bold rounded-xl transition-all duration-300 shadow-md flex items-center justify-center gap-2 text-xs"
-                      >
-                        {loading ? (
-                          <><span>Sending...</span><div className="w-4 h-4 border-2 border-[#05030A]/30 border-t-[#05030A] rounded-full animate-spin" /></>
-                        ) : (
-                          <><span>Send Message</span><Send size={14} /></>
-                        )}
-                      </button>
-                    </div>
-                  </>
-                )}
-              </form>
+          {/* Social Links (Full-width row style matching reference) */}
+          <div className="lg:col-span-6 flex flex-col justify-center">
+            <div className="border-t border-[#111111]/20">
+              {socialLinks.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between py-4 border-b border-[#111111]/20 text-base sm:text-lg font-semibold text-[#111111] hover:text-[#34236C] transition-colors group"
+                >
+                  <span>{social.label}</span>
+                  <ArrowUpRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Middle Section: Logo and Description */}
-        <div className="flex flex-col items-center justify-center text-center max-w-2xl mx-auto mb-10 pt-10 border-t border-white/5">
-          <img src={logo} alt="CrevionAds" className="h-8 mb-6 filter drop-shadow-md" />
-
-          <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed mb-6 px-4">
-            We deliver result-driven software solutions, custom AI systems, and search-optimized marketing assets designed to accelerate user acquisition and corporate growth.
-          </p>
-
-          {/* Nav Links */}
-          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 mb-8 text-xs font-semibold text-zinc-300 tracking-wider uppercase">
-            <a href="#services" className="hover:text-[#F4CE45] transition-colors">Service</a>
-            <a href="#about" className="hover:text-[#F4CE45] transition-colors">About</a>
-            <a href="#contact" className="hover:text-[#F4CE45] transition-colors">Contact</a>
+        {/* Middle Info Columns */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 py-12 border-b border-[#111111]/15">
+          {/* Navigation */}
+          <div>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#111111] mb-4">
+              Navigation
+            </h3>
+            <ul className="space-y-2.5 text-sm font-medium text-[#111111]/75">
+              <li>
+                <a href="#home" className="hover:text-[#111111] transition-colors">
+                  Home
+                </a>
+              </li>
+              <li>
+                <a href="#work" className="hover:text-[#111111] transition-colors">
+                  Our projects
+                </a>
+              </li>
+              <li>
+                <a href="#services" className="hover:text-[#111111] transition-colors">
+                  Our services
+                </a>
+              </li>
+              <li>
+                <a href="#about" className="hover:text-[#111111] transition-colors">
+                  About us
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://wa.me/918113908262"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#111111] hover:text-[#34236C] transition-colors"
+                >
+                  Contact
+                </a>
+              </li>
+            </ul>
           </div>
 
-          {/* Social icons */}
-          <div className="flex items-center justify-center gap-3">
-            {[
-              { icon: Facebook, url: "https://www.facebook.com/share/193DC9qBVu/?mibextid=wwXIfr", hoverColor: "hover:text-[#1877F2] hover:border-[#1877F2]/30", label: "Facebook" },
-              { icon: Instagram, url: "https://www.instagram.com/crevion.ads?utm_source=qr", hoverColor: "hover:text-[#E4405F] hover:border-[#E4405F]/30", label: "Instagram" },
-              { icon: Linkedin, url: "https://www.linkedin.com/company/crevion-ads/", hoverColor: "hover:text-[#0077B5] hover:border-[#0077B5]/30", label: "LinkedIn" },
-            ].map((social, i) => (
-              <a
-                key={i}
-                href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={social.label}
-                className={`w-9 h-9 rounded-full bg-white/[0.02] border border-white/5 flex items-center justify-center text-zinc-400 ${social.hoverColor} hover:bg-white/[0.05] hover:scale-105 transition-all duration-300`}
-              >
-                <social.icon size={16} strokeWidth={1.5} />
-              </a>
-            ))}
+          {/* Sales Enquiries */}
+          <div>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#111111] mb-4">
+              Sales Enquiries
+            </h3>
+            <ul className="space-y-2.5 text-sm font-medium text-[#111111]/80">
+              <li>
+                <a
+                  href="mailto:crevionads@gmail.com"
+                  className="hover:text-[#34236C] transition-colors break-all"
+                >
+                  crevionads@gmail.com
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://wa.me/918113908262"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#34236C] transition-colors"
+                >
+                  🇮🇳 +91 81139 08262
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://wa.me/971542545909"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#34236C] transition-colors"
+                >
+                  🇦🇪 +971 54 254 5909
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Location */}
+          <div>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#111111] mb-4">
+              Location
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowMap(true)}
+              className="text-left text-sm font-medium text-[#111111]/80 hover:text-[#34236C] transition-colors leading-relaxed"
+            >
+              CrevionAds
+              <br />
+              1st Floor, KPM Arcade,
+              <br />
+              Calicut Rd, Valanchery,
+              <br />
+              Kerala 676552
+            </button>
+          </div>
+
+          {/* Legal */}
+          <div>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#111111] mb-4">
+              Legal
+            </h3>
+            <ul className="space-y-2.5 text-sm font-medium text-[#111111]/75">
+              <li>
+                <a href="#" className="hover:text-[#111111] transition-colors">
+                  Terms &amp; Conditions
+                </a>
+              </li>
+              <li>
+                <a href="#" className="hover:text-[#111111] transition-colors">
+                  Privacy Policy
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Bottom Section: Copyright */}
-        <div className="border-t border-white/5 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[10px] text-zinc-500 tracking-wider uppercase">
-          <p>© 2026 CREVIONads. All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <a href="#" className="hover:text-white transition-colors">Terms & Conditions</a>
-            <span className="w-px h-3 bg-white/10"></span>
-            <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-          </div>
+        {/* Bottom Copyright */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-[#111111]/75">
+          <p>© 2026 Crevion.ads. All rights reserved.</p>
+          <p>Developed &amp; Designed in Kerala, India</p>
         </div>
       </div>
 
       {/* Google Maps Popover Modal */}
       {showMap && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm transition-all">
-          <div className="relative w-full max-w-2xl bg-[#0a0616] border border-white/10 rounded-2xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            {/* Modal Header */}
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+          <div className="relative w-full max-w-2xl bg-[#0a0616] border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
             <div className="flex justify-between items-center px-5 py-4 border-b border-white/5 bg-white/5">
               <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
                 <MapPin size={14} className="text-amber-400 flex-shrink-0" />
                 <span>CrevionAds Office (KPM Arcade, Valanchery)</span>
               </span>
               <div className="flex items-center gap-2">
-                <a 
-                  href="https://www.google.com/maps/place/Crevion+ads/@10.8897471,76.0622695,15z" 
-                  target="_blank" 
+                <a
+                  href="https://www.google.com/maps/place/Crevion+ads/@10.8897471,76.0622695,15z"
+                  target="_blank"
                   rel="noopener noreferrer"
-                  className="text-amber-400 hover:text-amber-300 transition-colors text-xs font-bold uppercase tracking-wider border border-amber-400/20 hover:border-amber-400/40 rounded-md px-2.5 py-1 bg-amber-400/10"
+                  className="text-amber-400 hover:text-amber-300 transition-colors text-xs font-bold uppercase tracking-wider border border-amber-400/20 rounded-md px-2.5 py-1 bg-amber-400/10"
                 >
                   Open Maps ↗
                 </a>
-                <button 
+                <button
+                  type="button"
                   onClick={() => setShowMap(false)}
-                  className="text-zinc-400 hover:text-white transition-colors text-xs font-bold uppercase tracking-wider border border-white/10 hover:border-white/20 rounded-md px-2.5 py-1 bg-white/5"
+                  className="text-zinc-400 hover:text-white transition-colors text-xs font-bold uppercase tracking-wider border border-white/10 rounded-md px-2.5 py-1 bg-white/5"
                 >
                   Close
                 </button>
               </div>
             </div>
-            {/* Embedded Google Map */}
             <div className="aspect-[16/10] w-full">
-              <iframe 
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7835.943613249726!2d76.06226949357908!3d10.8897471!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7b78e229683c3%3A0x88e1cb4c8d402fb0!2sCrevion%20ads!5e0!3m2!1sen!2sin!4v1786528575768!5m2!1sen!2sin" 
-                className="w-full h-full border-0" 
-                allowFullScreen 
-                loading="lazy" 
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7835.943613249726!2d76.06226949357908!3d10.8897471!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7b78e229683c3%3A0x88e1cb4c8d402fb0!2sCrevion%20ads!5e0!3m2!1sen!2sin!4v1786528575768!5m2!1sen!2sin"
+                className="w-full h-full border-0"
+                allowFullScreen
+                loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 title="Crevion Ads Office Map"
               />

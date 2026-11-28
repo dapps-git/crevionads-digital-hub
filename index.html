@@ -10,6 +10,22 @@
   <meta name="author" content="CrevionAds" />
   <link rel="canonical" href="https://www.crevionads.com/" />
 
+  <!-- Fonts (non-render-blocking) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="preload"
+    as="style"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'"
+  />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
+
   <!-- Favicon & Icons -->
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
@@ -37,13 +53,20 @@
   <meta property="og:image"
     content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/baeeb570-8ef9-4cb9-bf49-7d83f746b871/id-preview-1ab9eb5d--75dcfbff-5b34-4901-946c-2ad3a88dd076.lovable.app-1773848151500.png">
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-T7X5ZHCML6"></script>
+  <!-- Google tag (gtag.js) deferred until after load -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-T7X5ZHCML6');
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-T7X5ZHCML6';
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-T7X5ZHCML6');
+      }, 1500);
+    });
   </script>
 </head>
 
