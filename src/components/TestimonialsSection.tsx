@@ -1,8 +1,8 @@
-import { useRef, useEffect } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchTestimonials } from "@/lib/api";
-import { motion, useInView } from "framer-motion";
-import { Quote } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 
 interface Testimonial {
   _id: string;
@@ -14,7 +14,6 @@ interface Testimonial {
   rating: number;
 }
 
-// Placeholder cards shown while loading or when no data
 const PLACEHOLDER_TESTIMONIALS: Testimonial[] = [
   {
     _id: "p1",
@@ -79,181 +78,162 @@ const AvatarInitials = ({ name }: { name: string }) => {
     .join("")
     .toUpperCase()
     .slice(0, 2);
+
   return (
-    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-violet-600 via-purple-700 to-pink-600 flex items-center justify-center text-white font-bold text-xs sm:text-sm flex-shrink-0 border-2 border-white/10 shadow-lg group-hover:scale-105 group-hover:border-violet-500/30 transition-all duration-300">
+    <div className="w-11 h-11 rounded-full bg-[#34236C] text-white font-display font-semibold text-sm flex items-center justify-center flex-shrink-0">
       {initials}
     </div>
   );
 };
 
-const TestimonialCard = ({ t }: { t: Testimonial }) => (
-  <div
-    className="relative flex-shrink-0 w-[290px] sm:w-[350px] md:w-[400px] bg-gradient-to-b from-white/[0.05] to-white/[0.01] border border-white/[0.08] rounded-3xl p-5 sm:p-7 mx-3 sm:mx-4 flex flex-col gap-4 sm:gap-5 backdrop-blur-sm hover:from-white/[0.08] hover:to-white/[0.02] hover:border-violet-500/30 transition-all duration-300 shadow-xl hover:shadow-[0_20px_45px_-10px_rgba(139,92,246,0.15)] group"
-    style={{ willChange: "transform" }}
-  >
-    {/* Quote icon */}
-    <div className="absolute top-5 right-5 text-violet-500/10 group-hover:text-violet-500/25 group-hover:scale-110 transition-all duration-300">
-      <Quote size={28} fill="currentColor" />
-    </div>
-
-    <p className="text-zinc-300/90 group-hover:text-zinc-200 text-xs sm:text-[0.875rem] leading-relaxed line-clamp-5 flex-grow font-normal transition-colors duration-300">
-      "{t.quote}"
-    </p>
-
-    <div className="flex items-center gap-3 sm:gap-4 pt-3.5 border-t border-white/[0.06]">
-      {t.image ? (
-        <img
-          src={t.image}
-          alt={t.name}
-          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover flex-shrink-0 border-2 border-violet-500/20 group-hover:border-violet-500/50 group-hover:scale-105 shadow-lg transition-all duration-300"
-        />
-      ) : (
-        <AvatarInitials name={t.name} />
-      )}
-      <div>
-        <p className="text-zinc-100 font-bold text-sm sm:text-base tracking-wide group-hover:text-violet-300 transition-colors duration-300">{t.name}</p>
-        <p className="text-zinc-400 font-medium text-[10px] sm:text-xs mt-0.5">
-          {t.role} <span className="text-violet-500/60 font-bold mx-1">•</span> {t.company}
-        </p>
-      </div>
-    </div>
-  </div>
-);
-
-
-
-// Infinite auto-scrolling track (inspired by crevion-ads marquee animation)
-const ScrollingTrack = ({
-  testimonials,
-  direction = "left",
-  speed = 35,
-}: {
-  testimonials: Testimonial[];
-  direction?: "left" | "right";
-  speed?: number;
-}) => {
-  const trackRef = useRef<HTMLDivElement>(null);
-  // Duplicate items for seamless loop
-  const items = [...testimonials, ...testimonials];
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    let animationId: number;
-    let position = direction === "left" ? 0 : -(track.scrollWidth / 2);
-    const pixelsPerSecond = speed;
-
-    let lastTime: number | null = null;
-
-    const animate = (timestamp: number) => {
-      if (lastTime === null) lastTime = timestamp;
-      const delta = (timestamp - lastTime) / 1000;
-      lastTime = timestamp;
-
-      if (direction === "left") {
-        position -= pixelsPerSecond * delta;
-        const halfWidth = track.scrollWidth / 2;
-        if (Math.abs(position) >= halfWidth) position = 0;
-      } else {
-        position += pixelsPerSecond * delta;
-        const halfWidth = track.scrollWidth / 2;
-        if (position >= 0) position = -halfWidth;
-      }
-
-      track.style.transform = `translateX(${position}px)`;
-      animationId = requestAnimationFrame(animate);
-    };
-
-    animationId = requestAnimationFrame(animate);
-
-    // Pause on hover
-    const pause = () => cancelAnimationFrame(animationId);
-    const resume = () => { lastTime = null; animationId = requestAnimationFrame(animate); };
-
-    track.parentElement?.addEventListener("mouseenter", pause);
-    track.parentElement?.addEventListener("mouseleave", resume);
-
-    return () => {
-      cancelAnimationFrame(animationId);
-      track.parentElement?.removeEventListener("mouseenter", pause);
-      track.parentElement?.removeEventListener("mouseleave", resume);
-    };
-  }, [direction, speed, testimonials]);
-
-  return (
-    <div className="overflow-hidden relative">
-      {/* Gradient fade edges */}
-      <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-[#050505] to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-[#050505] to-transparent z-10 pointer-events-none" />
-
-      <div ref={trackRef} className="flex" style={{ width: "max-content" }}>
-        {items.map((t, i) => (
-          <TestimonialCard key={`${t._id}-${i}`} t={t} />
-        ))}
-      </div>
-    </div>
-  );
-};
-
 export const TestimonialsSection = () => {
-  const headingRef = useRef(null);
-  const isInView = useInView(headingRef, { once: true, margin: "-80px" });
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
-  const { data: testimonials, isLoading } = useQuery<Testimonial[]>({
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const { data: apiTestimonials } = useQuery({
     queryKey: ["testimonials"],
     queryFn: fetchTestimonials,
   });
 
-  // Use real data if available, otherwise use placeholders
-  const displayData: Testimonial[] =
-    testimonials && testimonials.length > 0 ? testimonials : PLACEHOLDER_TESTIMONIALS;
+  const testimonials: Testimonial[] =
+    apiTestimonials && apiTestimonials.length > 0
+      ? apiTestimonials
+      : PLACEHOLDER_TESTIMONIALS;
 
-  // Ensure enough items for smooth single-track loop
-  const extendedItems = displayData.length < 4 ? [...displayData, ...displayData, ...displayData] : displayData;
+  const scroll = (direction: "left" | "right") => {
+    if (!scrollRef.current) return;
+    scrollRef.current.scrollBy({
+      left: direction === "left" ? -380 : 380,
+      behavior: "smooth",
+    });
+  };
 
   return (
-    <section className="py-20 md:py-32 overflow-hidden" id="testimonials">
-      {/* Header */}
-      <div ref={headingRef} className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto mb-16">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="text-center"
-        >
-          <span className="section-badge">Client Love</span>
-        </motion.div>
+    <section
+      id="testimonials"
+      className="bg-[#F8F6FF] py-20 md:py-24 font-sans overflow-hidden border-t border-zinc-100"
+    >
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+        {/* Header Row */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#6B7280] mb-3">
+              Client Reviews
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-medium tracking-[-0.03em] text-[#111111] leading-[1.15]">
+              Trusted by founders and
+              <br />
+              growing brands<span className="text-[#6A00FF]">.</span>
+            </h2>
+          </div>
 
-        <motion.h2
-          initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-          animate={isInView ? { opacity: 1, y: 0, filter: "blur(0px)" } : {}}
-          transition={{ duration: 0.7, delay: 0.1, ease: "easeOut" }}
-          className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-zinc-100 text-center mt-4 mb-4"
-        >
-          Success Stories from the{" "}
-          <span className="gradient-text">Brands We've Helped</span>
-        </motion.h2>
+          <div className="flex flex-col sm:flex-row sm:items-end gap-5">
+            <p className="text-sm text-[#6B7280] max-w-xs leading-relaxed">
+              Real feedback from businesses we&apos;ve helped launch, design, and scale.
+            </p>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-zinc-500 text-center max-w-2xl mx-auto"
+            {/* Swipe / Scroll Controls */}
+            <div className="flex items-center gap-2.5 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => scroll("left")}
+                aria-label="Scroll reviews left"
+                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-all duration-200 shadow-sm"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scroll("right")}
+                aria-label="Scroll reviews right"
+                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-all duration-200 shadow-sm"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Horizontal Swipeable Review Cards */}
+        <div
+          ref={scrollRef}
+          className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 no-scrollbar cursor-grab active:cursor-grabbing"
         >
-          Real results from real clients. Here's what businesses say after working
-          with CrevionAds to scale their growth.
-        </motion.p>
+          {testimonials.map((item, idx) => (
+            <motion.div
+              key={item._id}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.45, delay: idx * 0.06 }}
+              className="snap-start flex-shrink-0 w-[85vw] sm:w-[360px] lg:w-[400px] bg-white rounded-[24px] p-7 border border-zinc-200/80 shadow-[0_8px_28px_-12px_rgba(52,35,108,0.10)] flex flex-col justify-between"
+            >
+              <div>
+                {/* Rating Stars */}
+                <div className="flex items-center gap-1 mb-5">
+                  {Array.from({ length: item.rating || 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className="w-4 h-4 fill-[#FFD500] text-[#FFD500]"
+                    />
+                  ))}
+                </div>
+
+                {/* Quote (5 lines default + Read more ->) */}
+                <div className="mb-7">
+                  <p
+                    className={`text-sm sm:text-[15px] text-[#374151] leading-relaxed ${
+                      expandedIds[item._id] ? "" : "line-clamp-5"
+                    }`}
+                  >
+                    &ldquo;{item.quote}&rdquo;
+                  </p>
+                  {item.quote.length > 170 && (
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(item._id)}
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#34236C] hover:text-[#6A00FF] transition-colors"
+                    >
+                      <span>{expandedIds[item._id] ? "Show less" : "Read more"}</span>
+                      <ArrowRight
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          expandedIds[item._id] ? "-rotate-90" : ""
+                        }`}
+                      />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Author */}
+              <div className="flex items-center gap-3.5 pt-5 border-t border-zinc-100">
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-11 h-11 rounded-full object-cover flex-shrink-0"
+                  />
+                ) : (
+                  <AvatarInitials name={item.name} />
+                )}
+                <div className="min-w-0">
+                  <h3 className="font-display text-sm font-semibold text-[#111111] truncate">
+                    {item.name}
+                  </h3>
+                  <p className="text-xs text-[#6B7280] truncate">
+                    {item.role}
+                    {item.company ? `, ${item.company}` : ""}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
-
-      {/* Single scrolling track animation */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={isInView ? { opacity: 1 } : {}}
-        transition={{ duration: 0.8, delay: 0.3 }}
-      >
-        <ScrollingTrack testimonials={extendedItems} direction="left" speed={40} />
-      </motion.div>
     </section>
   );
 };
