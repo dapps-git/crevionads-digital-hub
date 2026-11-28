@@ -2,22 +2,22 @@ const showcaseServices = [
   {
     id: "web-design",
     title: "Web Design",
-    image: "/services/web-design.jpg",
+    image: "/services/web-design.webp",
   },
   {
     id: "ux-ui-design",
     title: "UX/UI Design",
-    image: "/services/ux-ui-design.jpg",
+    image: "/services/ux-ui-design.webp",
   },
   {
     id: "app-develop",
     title: "App Development",
-    image: "/services/app-develop.jpg",
+    image: "/services/app-develop.webp",
   },
   {
     id: "web-development",
     title: "Web Development",
-    image: "/services/web-development.jpg",
+    image: "/services/web-development.webp",
   },
 ];
 
@@ -51,7 +51,10 @@ export const ServicesShowcaseSection = () => {
               <img
                 src={service.image}
                 alt={service.title}
+                width={360}
+                height={360}
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>

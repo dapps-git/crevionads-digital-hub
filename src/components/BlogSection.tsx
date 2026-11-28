@@ -22,7 +22,7 @@ export const BlogSection = () => {
 
   if (isLoading) {
     return (
-      <div className="py-20 text-center text-[#6B7280] bg-white font-sans">
+      <div className="py-24 min-h-[420px] flex flex-col items-center justify-center text-center text-[#6B7280] bg-white font-sans">
         <div className="inline-block w-7 h-7 border-4 border-[#34236C] border-t-transparent rounded-full animate-spin mb-3" />
         <p className="text-sm">Loading insights...</p>
       </div>
@@ -93,7 +93,10 @@ export const BlogSection = () => {
                       "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b"
                     }
                     alt={blog.title}
+                    width={380}
+                    height={238}
                     loading="lazy"
+                    decoding="async"
                     draggable={false}
                     className="w-full h-full object-cover select-none"
                   />

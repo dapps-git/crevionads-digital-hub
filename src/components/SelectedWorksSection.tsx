@@ -8,10 +8,10 @@ export interface ShowcaseWork {
 }
 
 const showcaseWorks: ShowcaseWork[] = [
-  { id: "sercher", name: "Sercher", image: "/works/sercher.jpg" },
-  { id: "jack-rider", name: "Jack Rider Tours & Travels", image: "/works/jack-rider.jpg" },
-  { id: "midway-mandi", name: "Midway Mandi Restaurant", image: "/works/midway-mandi.jpg" },
-  { id: "logos-books", name: "LOGOS Books", image: "/works/logos-books.jpg" },
+  { id: "sercher", name: "Sercher", image: "/works/sercher.webp" },
+  { id: "jack-rider", name: "Jack Rider Tours & Travels", image: "/works/jack-rider.webp" },
+  { id: "midway-mandi", name: "Midway Mandi Restaurant", image: "/works/midway-mandi.webp" },
+  { id: "logos-books", name: "LOGOS Books", image: "/works/logos-books.webp" },
 ];
 
 export const SelectedWorksSection = () => {
@@ -83,7 +83,10 @@ export const SelectedWorksSection = () => {
               <img
                 src={work.image}
                 alt={`${work.name} website mockup`}
+                width={360}
+                height={470}
                 loading="lazy"
+                decoding="async"
                 draggable={false}
                 className="w-full h-full object-cover object-center select-none"
               />
