@@ -3,8 +3,8 @@ import { Menu, X } from "lucide-react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchServices } from "@/lib/api";
-import lightHeroLogo from "@/assets/crevion_ads_logo.png";
-import darkBgLogo from "@/assets/crevionads_logo.png";
+import lightHeroLogo from "@/assets/crevion_ads_logo.webp";
+import darkBgLogo from "@/assets/crevionads_logo.webp";
 
 const navLinks = [
   { label: "Home", href: "#home" },
@@ -94,6 +94,8 @@ export const Navbar = () => {
             <img
               src={isLightBar ? lightHeroLogo : darkBgLogo}
               alt="Crevion.ads"
+              width={180}
+              height={64}
               className={`h-14 md:h-16 w-auto object-contain transition-all duration-300 ${
                 isLightBar ? "" : "brightness-110"
               }`}

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
 
-const logoModules = import.meta.glob("../clients/*.{png,PNG,jpg,jpeg,svg}", {
+const logoModules = import.meta.glob("../clients/*.{webp,png,PNG,jpg,jpeg,svg}", {
   eager: true,
   query: "?url",
   import: "default",
@@ -67,7 +67,10 @@ export const ClientsTrustSection = () => {
                 <img
                   src={logo.url}
                   alt={cleanName}
+                  width={120}
+                  height={48}
                   loading="lazy"
+                  decoding="async"
                   className={`object-contain ${
                     isAquaPool
                       ? "max-h-16 sm:max-h-20 scale-125"

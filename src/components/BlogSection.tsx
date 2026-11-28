@@ -93,7 +93,10 @@ export const BlogSection = () => {
                       "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b"
                     }
                     alt={blog.title}
+                    width={380}
+                    height={238}
                     loading="lazy"
+                    decoding="async"
                     draggable={false}
                     className="w-full h-full object-cover select-none"
                   />
