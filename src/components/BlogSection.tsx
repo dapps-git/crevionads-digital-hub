@@ -1,5 +1,4 @@
 import React, { useRef } from "react";
-import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { fetchBlogs } from "@/lib/api";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -35,9 +34,8 @@ export const BlogSection = () => {
   }
 
   return (
-    <section id="blog" className="bg-white py-20 md:py-24 font-sans overflow-hidden">
+    <section id="blog" className="bg-white py-20 md:py-24 font-sans">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-        {/* Header Row */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
             <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#6B7280] mb-3">
@@ -55,13 +53,12 @@ export const BlogSection = () => {
               Practical advice on web development, SEO, marketing, design and launch growth.
             </p>
 
-            {/* Swipe / Scroll Buttons */}
             <div className="flex items-center gap-2.5 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => scroll("left")}
                 aria-label="Scroll articles left"
-                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-all duration-200 shadow-sm"
+                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -69,7 +66,7 @@ export const BlogSection = () => {
                 type="button"
                 onClick={() => scroll("right")}
                 aria-label="Scroll articles right"
-                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-all duration-200 shadow-sm"
+                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -77,50 +74,45 @@ export const BlogSection = () => {
           </div>
         </div>
 
-        {/* Horizontal Swipeable Cards aligned with Title */}
+        {/* Horizontal Swipeable Cards */}
         <div
           ref={scrollRef}
-          className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 no-scrollbar cursor-grab active:cursor-grabbing"
+          className="flex gap-5 overflow-x-auto snap-x snap-mandatory touch-pan-x pb-4 no-scrollbar"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-        {blogs.map((blog: any, i: number) => (
-          <motion.div
-            key={blog._id || i}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.06, duration: 0.5 }}
-            className="snap-start flex-shrink-0 w-[82vw] sm:w-[340px] lg:w-[380px] group"
-          >
-            <Link to={`/blog/${blog.slug}`} className="block">
-              {/* Thumbnail */}
-              <div className="overflow-hidden rounded-[20px] aspect-[16/10] bg-zinc-100 mb-4 shadow-sm">
-                <img
-                  src={
-                    blog.image ||
-                    "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b"
-                  }
-                  alt={blog.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </div>
+          {blogs.map((blog: any, i: number) => (
+            <div
+              key={blog._id || i}
+              className="snap-start snap-always flex-shrink-0 w-[82vw] sm:w-[340px] lg:w-[380px] group"
+            >
+              <Link to={`/blog/${blog.slug}`} className="block">
+                <div className="overflow-hidden rounded-[20px] aspect-[16/10] bg-zinc-100 mb-4 shadow-sm">
+                  <img
+                    src={
+                      blog.image ||
+                      "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b"
+                    }
+                    alt={blog.title}
+                    loading="lazy"
+                    draggable={false}
+                    className="w-full h-full object-cover select-none"
+                  />
+                </div>
 
-              {/* Title */}
-              <h3 className="font-display text-base sm:text-lg font-semibold text-[#111111] group-hover:text-[#34236C] transition-colors duration-200 line-clamp-2 leading-snug mb-1.5">
-                {blog.title}
-              </h3>
+                <h3 className="font-display text-base sm:text-lg font-semibold text-[#111111] group-hover:text-[#34236C] transition-colors duration-200 line-clamp-2 leading-snug mb-1.5">
+                  {blog.title}
+                </h3>
 
-              {/* Date */}
-              <p className="text-xs text-[#6B7280] font-medium">
-                {new Date(blog.createdAt).toLocaleDateString("en-US", {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </p>
-            </Link>
-          </motion.div>
-        ))}
+                <p className="text-xs text-[#6B7280] font-medium">
+                  {new Date(blog.createdAt).toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </p>
+              </Link>
+            </div>
+          ))}
         </div>
       </div>
     </section>

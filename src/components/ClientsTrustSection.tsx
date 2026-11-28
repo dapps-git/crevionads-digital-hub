@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
 const logoModules = import.meta.glob("../clients/*.{png,PNG,jpg,jpeg,svg}", {
@@ -42,31 +41,17 @@ const logos = Object.entries(logoModules)
 
 export const ClientsTrustSection = () => {
   const [showAll, setShowAll] = useState(false);
-  const initialCount = 18; // 3 full rows of 6 on desktop, 6 full rows of 3 on mobile
+  const initialCount = 18;
   const visibleLogos = showAll ? logos : logos.slice(0, initialCount);
 
   return (
     <section className="py-16 md:py-24 bg-white font-sans">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-        {/* Centered Header */}
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center text-sm sm:text-base font-medium text-[#111111] tracking-tight mb-10"
-        >
+        <p className="text-center text-sm sm:text-base font-medium text-[#111111] tracking-tight mb-10">
           Trusted by brands worldwide:
-        </motion.p>
+        </p>
 
-        {/* Clean Bordered Logo Grid (3 in a row on mobile/tablet, 6 on desktop) */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="grid grid-cols-3 lg:grid-cols-6 border-t border-l border-zinc-200 max-w-5xl mx-auto"
-        >
+        <div className="grid grid-cols-3 lg:grid-cols-6 border-t border-l border-zinc-200 max-w-5xl mx-auto">
           {visibleLogos.map((logo) => {
             const isAquaPool = logo.filename.toLowerCase().includes("aquapool");
             const isWesternBakery = logo.filename.toLowerCase().includes("western");
@@ -77,13 +62,13 @@ export const ClientsTrustSection = () => {
             return (
               <div
                 key={logo.filename}
-                className="border-r border-b border-zinc-200 h-24 sm:h-28 flex items-center justify-center p-4 sm:p-6 bg-white hover:bg-[#F8F5FF] transition-colors duration-300"
+                className="border-r border-b border-zinc-200 h-24 sm:h-28 flex items-center justify-center p-4 sm:p-6 bg-white hover:bg-[#F8F5FF] transition-colors duration-200"
               >
                 <img
                   src={logo.url}
                   alt={cleanName}
                   loading="lazy"
-                  className={`object-contain transition-transform duration-300 hover:scale-105 ${
+                  className={`object-contain ${
                     isAquaPool
                       ? "max-h-16 sm:max-h-20 scale-125"
                       : isWesternBakery
@@ -94,9 +79,8 @@ export const ClientsTrustSection = () => {
               </div>
             );
           })}
-        </motion.div>
+        </div>
 
-        {/* Show All Logos Button (->) */}
         {logos.length > initialCount && (
           <div className="mt-8 flex justify-center">
             <button
@@ -106,7 +90,7 @@ export const ClientsTrustSection = () => {
             >
               <span>{showAll ? "Show fewer brands" : `View all ${logos.length} brands`}</span>
               <ArrowRight
-                className={`w-4 h-4 transition-transform duration-300 ${
+                className={`w-4 h-4 transition-transform duration-200 ${
                   showAll ? "-rotate-90" : "group-hover:translate-x-1"
                 }`}
               />
