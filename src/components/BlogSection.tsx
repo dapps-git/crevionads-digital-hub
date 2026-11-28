@@ -22,7 +22,7 @@ export const BlogSection = () => {
 
   if (isLoading) {
     return (
-      <div className="py-20 text-center text-[#6B7280] bg-white font-sans">
+      <div className="py-24 min-h-[420px] flex flex-col items-center justify-center text-center text-[#6B7280] bg-white font-sans">
         <div className="inline-block w-7 h-7 border-4 border-[#34236C] border-t-transparent rounded-full animate-spin mb-3" />
         <p className="text-sm">Loading insights...</p>
       </div>
