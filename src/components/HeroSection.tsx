@@ -112,7 +112,7 @@ export const HeroSection = () => {
                 <div className="font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-[-0.03em] text-[#34236C] mb-1">
                   {stat.value}
                 </div>
-                <div className="text-[11px] sm:text-xs md:text-sm font-medium text-[#111111]/80 leading-snug">
+                <div className="text-[10px] sm:text-[11px] md:text-xs font-medium text-[#111111]/70 leading-snug">
                   {stat.label}
                 </div>
               </div>
