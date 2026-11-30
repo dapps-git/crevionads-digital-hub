@@ -31,7 +31,7 @@ export const SelectedWorksSection = () => {
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
         {/* Header Row */}
         <div className="relative flex flex-col items-center justify-center text-center mb-10">
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.03em] text-[#111111] leading-[1.15]">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-medium tracking-[-0.03em] text-[#111111] leading-[1.15]">
             Our Projects<span className="text-[#6A00FF]">.</span>
           </h2>
 

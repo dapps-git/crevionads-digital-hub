@@ -26,7 +26,7 @@ export const ServicesShowcaseSection = () => {
     <section id="services" className="bg-white py-20 md:py-24 font-sans">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
         <div className="text-center mb-10">
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-[-0.03em] text-[#111111] leading-[1.15]">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-medium tracking-[-0.03em] text-[#111111] leading-[1.15]">
             Our Services<span className="text-[#6A00FF]">.</span>
           </h2>
         </div>
