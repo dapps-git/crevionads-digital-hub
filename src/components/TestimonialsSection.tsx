@@ -117,41 +117,28 @@ export const TestimonialsSection = () => {
       className="bg-[#F8F6FF] py-20 md:py-24 font-sans border-t border-zinc-100"
     >
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div>
-            <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#6B7280] mb-3">
-              Client Reviews
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-medium tracking-[-0.03em] text-[#111111] leading-[1.15]">
-              Trusted by founders and
-              <br />
-              growing brands<span className="text-[#6A00FF]">.</span>
-            </h2>
-          </div>
+        <div className="relative flex flex-col items-center justify-center text-center mb-10">
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-medium tracking-[-0.03em] text-[#111111] leading-[1.15]">
+            Our Reviews<span className="text-[#6A00FF]">.</span>
+          </h2>
 
-          <div className="flex flex-col sm:flex-row sm:items-end gap-5">
-            <p className="text-sm text-[#6B7280] max-w-xs leading-relaxed">
-              Real feedback from businesses we&apos;ve helped launch, design, and scale.
-            </p>
-
-            <div className="flex items-center gap-2.5 flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => scroll("left")}
-                aria-label="Scroll reviews left"
-                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scroll("right")}
-                aria-label="Scroll reviews right"
-                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
+          <div className="mt-4 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => scroll("left")}
+              aria-label="Scroll reviews left"
+              className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scroll("right")}
+              aria-label="Scroll reviews right"
+              className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
           </div>
         </div>
 
