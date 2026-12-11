@@ -71,16 +71,14 @@ export const Navbar = () => {
   };
 
   const isLightHero = location.pathname === "/" && !scrolled;
-  const isLightBar = location.pathname === "/" || location.pathname.startsWith("/blog/") || scrolled;
+  const isLightBar = true;
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isLightHero
           ? "bg-transparent"
-          : scrolled
-            ? "bg-white/95 backdrop-blur-md border-b border-zinc-200/80 shadow-sm"
-            : "bg-[#0a0616]/80 backdrop-blur-md border-b border-white/5"
+          : "bg-white/95 backdrop-blur-md border-b border-zinc-200/80 shadow-sm"
       }`}
     >
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">

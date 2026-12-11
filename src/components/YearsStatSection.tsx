@@ -2,7 +2,7 @@ export const YearsStatSection = () => {
   return (
     <section
       id="about"
-      className="bg-white py-16 md:py-24 px-6 sm:px-10 lg:px-16 border-b border-zinc-100 font-sans"
+      className="bg-white py-12 md:py-16 px-6 sm:px-10 lg:px-16 border-b border-zinc-100 font-sans"
     >
       <div className="max-w-3xl mx-auto">
         <span className="block text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6B7280] mb-6">

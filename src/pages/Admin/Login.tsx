@@ -5,6 +5,7 @@ import { API_BASE_URL } from "@/lib/api";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Lock, Mail, Loader2 } from "lucide-react";
+import crevionLogo from "@/assets/crevion_ads_logo.webp";
 
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
@@ -41,33 +42,43 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="absolute inset-0 z-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-primary/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-brand-secondary/10 rounded-full blur-[120px]" />
-      </div>
-
+    <div
+      className="min-h-screen flex items-center justify-center p-4 font-sans"
+      style={{
+        background:
+          "radial-gradient(circle at 18% 25%, rgba(145, 75, 255, 0.22) 0%, rgba(145, 75, 255, 0) 52%), radial-gradient(circle at 85% 78%, rgba(255, 224, 0, 0.25) 0%, rgba(255, 224, 0, 0) 52%), linear-gradient(135deg, #F5F2FF 0%, #FFFFFF 55%, #FFFBEB 100%)",
+      }}
+    >
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="relative z-10 w-full max-w-md"
       >
         <div className="text-center mb-8">
-          <h1 className="font-display text-4xl font-bold text-zinc-100 mb-2">Admin Portal</h1>
-          <p className="text-zinc-500">Secure access for CrevionAds management</p>
+          <img
+            src={crevionLogo}
+            alt="CrevionAds"
+            width={180}
+            height={89}
+            className="h-14 w-auto mx-auto mb-4 object-contain"
+          />
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#111111] mb-1.5">
+            Admin Portal<span className="text-[#6A00FF]">.</span>
+          </h1>
+          <p className="text-[#6B7280] text-sm">Secure access for CrevionAds management</p>
         </div>
 
-        <div className="glass-card p-8 shadow-2xl border border-white/10">
+        <div className="bg-white rounded-3xl p-8 shadow-[0_16px_44px_-14px_rgba(52,35,108,0.16)] border border-zinc-200/80">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-zinc-300 ml-1">Email Address</label>
+              <label className="text-sm font-semibold text-[#111111] ml-1">Email Address</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 w-5 h-5" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] w-5 h-5" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-black/40 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all"
+                  className="w-full bg-[#F8F6FF] border border-zinc-200 rounded-xl py-3 pl-11 pr-4 text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#6A00FF]/30 focus:border-[#6A00FF] transition-all"
                   placeholder="admin@crevionads.com"
                   required
                 />
@@ -75,14 +86,14 @@ const AdminLogin = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-zinc-300 ml-1">Password</label>
+              <label className="text-sm font-semibold text-[#111111] ml-1">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 w-5 h-5" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B7280] w-5 h-5" />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-black/40 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all"
+                  className="w-full bg-[#F8F6FF] border border-zinc-200 rounded-xl py-3 pl-11 pr-4 text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#6A00FF]/30 focus:border-[#6A00FF] transition-all"
                   placeholder="••••••••"
                   required
                 />
@@ -92,7 +103,7 @@ const AdminLogin = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full btn-primary py-3 rounded-xl flex items-center justify-center gap-2 font-bold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-[#34236C] hover:bg-[#231550] text-white py-3.5 rounded-xl flex items-center justify-center gap-2 font-bold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
             >
               {isLoading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />

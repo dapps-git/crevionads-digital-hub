@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export interface ShowcaseWork {
   id: string;
@@ -8,6 +8,10 @@ export interface ShowcaseWork {
 }
 
 const showcaseWorks: ShowcaseWork[] = [
+  { id: "sercher", name: "Sercher", image: "/works/sercher.webp" },
+  { id: "jack-rider", name: "Jack Rider Tours & Travels", image: "/works/jack-rider.webp" },
+  { id: "midway-mandi", name: "Midway Mandi Restaurant", image: "/works/midway-mandi.webp" },
+  { id: "logos-books", name: "LOGOS Books", image: "/works/logos-books.webp" },
   { id: "food-menu", name: "Digital Food Menu App", image: "/works/food-menu.webp" },
   { id: "milemakers", name: "MileMakers Travel", image: "/works/milemakers.webp" },
   { id: "jack-rider-mobile", name: "Jack Rider Mobile Experience", image: "/works/jack-rider-mobile.webp" },
@@ -28,31 +32,31 @@ export const SelectedWorksSection = () => {
   };
 
   return (
-    <section id="work" className="bg-white py-20 md:py-24 font-sans">
+    <section id="work" className="bg-white py-12 md:py-16 border-b border-zinc-100 font-sans">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
         {/* Header Row */}
-        <div className="relative flex flex-col items-center justify-center text-center mb-10">
+        <div className="relative flex flex-col items-center justify-center text-center mb-7">
           <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-medium tracking-[-0.03em] text-[#111111] leading-[1.15]">
             Our Projects<span className="text-[#6A00FF]">.</span>
           </h2>
 
           {/* Scroll / Swipe Controls */}
-          <div className="mt-4 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 flex items-center gap-2.5">
+          <div className="mt-3 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 flex items-center gap-3">
             <button
               type="button"
               onClick={() => scroll("left")}
               aria-label="Scroll works left"
-              className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#6A00FF] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#6A00FF] flex items-center justify-center transition-colors duration-200 shadow-sm"
+              className="p-1.5 text-[#111111]/70 hover:text-[#6A00FF] transition-colors duration-200"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => scroll("right")}
               aria-label="Scroll works right"
-              className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#6A00FF] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#6A00FF] flex items-center justify-center transition-colors duration-200 shadow-sm"
+              className="p-1.5 text-[#111111]/70 hover:text-[#6A00FF] transition-colors duration-200"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>

@@ -74,7 +74,7 @@ export default async function handler(req, res) {
 
   // 3. Blogs (/blog/:slug)
   blogs.forEach((b) => {
-    if (b.slug) {
+    if (b.slug && b.includeInSitemap !== false) {
       xml += `  <url>\n    <loc>${SITE_URL}/blog/${encodeURIComponent(b.slug)}</loc>\n    <lastmod>${formatDate(b.updatedAt || b.createdAt)}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
     }
   });
