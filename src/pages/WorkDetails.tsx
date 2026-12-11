@@ -6,6 +6,7 @@ import { fetchWorkById } from "@/lib/api";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
+import { Skeleton } from "@/components/ui/skeleton";
 import crevionLogo from "@/assets/crevion_ads_logo.webp";
 
 const WorkDetails = () => {
@@ -36,9 +37,49 @@ const WorkDetails = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[#34236C] border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-[#6B7280] text-sm font-medium">Loading project...</p>
+      <div className="min-h-screen bg-white text-[#111111] font-sans overflow-x-clip">
+        <Navbar />
+        <main className="relative pt-20 pb-16 overflow-hidden">
+          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 lg:px-10">
+            <div className="mb-4">
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                aria-label="Go back"
+                className="inline-flex items-center p-1.5 text-[#6B7280] hover:text-[#111111] transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 border border-zinc-200/80 bg-white overflow-hidden items-stretch">
+              <Skeleton className="w-full min-h-[220px] sm:min-h-[360px] md:min-h-[460px] rounded-none bg-zinc-200/70" />
+              <div className="p-3.5 sm:p-8 lg:p-14 flex flex-col justify-center bg-white border-l border-zinc-100">
+                <Skeleton className="h-6 sm:h-9 lg:h-10 w-3/4 mb-2 bg-zinc-200/70" />
+                <Skeleton className="h-3 sm:h-4 w-1/3 mb-3 sm:mb-5 bg-zinc-200/70" />
+                <div className="w-12 sm:w-28 h-[1px] bg-zinc-200 mb-3 sm:mb-8" />
+                <Skeleton className="h-3.5 sm:h-4 w-28 sm:w-36 mb-2 sm:mb-3 bg-zinc-200/70" />
+                <div className="space-y-2">
+                  <Skeleton className="h-2.5 sm:h-3.5 w-full bg-zinc-200/70" />
+                  <Skeleton className="h-2.5 sm:h-3.5 w-full bg-zinc-200/70" />
+                  <Skeleton className="h-2.5 sm:h-3.5 w-5/6 bg-zinc-200/70" />
+                  <Skeleton className="h-2.5 sm:h-3.5 w-2/3 bg-zinc-200/70" />
+                </div>
+                <Skeleton className="mt-4 sm:mt-6 h-3 sm:h-4 w-28 bg-zinc-200/70" />
+              </div>
+            </div>
+
+            <div className="mt-4 sm:mt-5 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <Skeleton
+                  key={idx}
+                  className="rounded-xl sm:rounded-2xl aspect-[4/3] w-full bg-zinc-200/70"
+                />
+              ))}
+            </div>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -155,9 +196,8 @@ const WorkDetails = () => {
               {work.description && (
                 <div>
                   <p
-                    className={`text-[9.5px] sm:text-xs lg:text-sm text-[#374151] leading-[1.5] sm:leading-[1.75] whitespace-pre-line ${
-                      showFullDesc ? "" : "line-clamp-6 sm:line-clamp-8"
-                    }`}
+                    className={`text-[9.5px] sm:text-xs lg:text-sm text-[#374151] leading-[1.5] sm:leading-[1.75] whitespace-pre-line ${showFullDesc ? "" : "line-clamp-6 sm:line-clamp-8"
+                      }`}
                   >
                     {work.description.split(/(\*\*[^*]+\*\*)/g).map((part: string, i: number) =>
                       part.startsWith("**") && part.endsWith("**") ? (
