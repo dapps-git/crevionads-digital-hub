@@ -8,10 +8,6 @@ export interface ShowcaseWork {
 }
 
 const showcaseWorks: ShowcaseWork[] = [
-  { id: "sercher", name: "Sercher", image: "/works/sercher.webp" },
-  { id: "jack-rider", name: "Jack Rider Tours & Travels", image: "/works/jack-rider.webp" },
-  { id: "midway-mandi", name: "Midway Mandi Restaurant", image: "/works/midway-mandi.webp" },
-  { id: "logos-books", name: "LOGOS Books", image: "/works/logos-books.webp" },
   { id: "food-menu", name: "Digital Food Menu App", image: "/works/food-menu.webp" },
   { id: "milemakers", name: "MileMakers Travel", image: "/works/milemakers.webp" },
   { id: "jack-rider-mobile", name: "Jack Rider Mobile Experience", image: "/works/jack-rider-mobile.webp" },

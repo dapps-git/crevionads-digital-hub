@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { YearsStatSection } from "@/components/YearsStatSection";
@@ -31,6 +31,46 @@ const Footer = lazy(() =>
   import("@/components/Footer").then((m) => ({ default: m.Footer }))
 );
 
+interface DeferredSectionProps {
+  id?: string;
+  minHeight?: string;
+  children: React.ReactNode;
+}
+
+const DeferredSection = ({ id, minHeight = "240px", children }: DeferredSectionProps) => {
+  const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    if (!("IntersectionObserver" in window)) {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  if (visible) {
+    return <Suspense fallback={null}>{children}</Suspense>;
+  }
+
+  return <div ref={ref} id={id} style={{ minHeight }} aria-hidden="true" />;
+};
+
 const Index = () => {
   return (
     <div className="min-h-screen bg-white overflow-x-clip">
@@ -40,16 +80,28 @@ const Index = () => {
         canonical="https://www.crevionads.com/"
       />
       <Navbar />
-      <HeroSection />
-      <YearsStatSection />
-      <Suspense fallback={null}>
-        <SelectedWorksSection />
-        <ClientsTrustSection />
-        <ServicesShowcaseSection />
-        <BlogSection />
-        <TestimonialsSection />
+      <main>
+        <HeroSection />
+        <YearsStatSection />
+        <Suspense fallback={null}>
+          <SelectedWorksSection />
+        </Suspense>
+        <DeferredSection minHeight="320px">
+          <ClientsTrustSection />
+        </DeferredSection>
+        <DeferredSection id="services" minHeight="360px">
+          <ServicesShowcaseSection />
+        </DeferredSection>
+        <DeferredSection id="blog" minHeight="360px">
+          <BlogSection />
+        </DeferredSection>
+        <DeferredSection id="testimonials" minHeight="320px">
+          <TestimonialsSection />
+        </DeferredSection>
+      </main>
+      <DeferredSection id="contact" minHeight="360px">
         <Footer />
-      </Suspense>
+      </DeferredSection>
     </div>
   );
 };
