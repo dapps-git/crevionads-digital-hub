@@ -1,14 +1,35 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { YearsStatSection } from "@/components/YearsStatSection";
-import { SelectedWorksSection } from "@/components/SelectedWorksSection";
-import { ClientsTrustSection } from "@/components/ClientsTrustSection";
-import { ServicesShowcaseSection } from "@/components/ServicesShowcaseSection";
-import { BlogSection } from "@/components/BlogSection";
-import { TestimonialsSection } from "@/components/TestimonialsSection";
-import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
+
+const SelectedWorksSection = lazy(() =>
+  import("@/components/SelectedWorksSection").then((m) => ({
+    default: m.SelectedWorksSection,
+  }))
+);
+const ClientsTrustSection = lazy(() =>
+  import("@/components/ClientsTrustSection").then((m) => ({
+    default: m.ClientsTrustSection,
+  }))
+);
+const ServicesShowcaseSection = lazy(() =>
+  import("@/components/ServicesShowcaseSection").then((m) => ({
+    default: m.ServicesShowcaseSection,
+  }))
+);
+const BlogSection = lazy(() =>
+  import("@/components/BlogSection").then((m) => ({ default: m.BlogSection }))
+);
+const TestimonialsSection = lazy(() =>
+  import("@/components/TestimonialsSection").then((m) => ({
+    default: m.TestimonialsSection,
+  }))
+);
+const Footer = lazy(() =>
+  import("@/components/Footer").then((m) => ({ default: m.Footer }))
+);
 
 const Index = () => {
   return (
@@ -21,12 +42,14 @@ const Index = () => {
       <Navbar />
       <HeroSection />
       <YearsStatSection />
-      <SelectedWorksSection />
-      <ClientsTrustSection />
-      <ServicesShowcaseSection />
-      <BlogSection />
-      <TestimonialsSection />
-      <Footer />
+      <Suspense fallback={null}>
+        <SelectedWorksSection />
+        <ClientsTrustSection />
+        <ServicesShowcaseSection />
+        <BlogSection />
+        <TestimonialsSection />
+        <Footer />
+      </Suspense>
     </div>
   );
 };

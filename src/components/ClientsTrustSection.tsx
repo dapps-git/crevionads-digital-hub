@@ -45,9 +45,9 @@ export const ClientsTrustSection = () => {
   const visibleLogos = showAll ? logos : logos.slice(0, initialCount);
 
   return (
-    <section className="py-16 md:py-24 bg-white font-sans">
+    <section className="py-12 md:py-16 bg-white border-b border-zinc-100 font-sans">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-        <p className="text-center text-sm sm:text-base font-medium text-[#111111] tracking-tight mb-10">
+        <p className="text-center text-sm sm:text-base font-medium text-[#111111] tracking-tight mb-7">
           Trusted by brands worldwide:
         </p>
 

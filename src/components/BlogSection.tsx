@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchBlogs } from "@/lib/api";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const BlogSection = () => {
@@ -34,9 +34,9 @@ export const BlogSection = () => {
   }
 
   return (
-    <section id="blog" className="bg-white py-20 md:py-24 font-sans">
+    <section id="blog" className="bg-white py-12 md:py-16 border-b border-zinc-100 font-sans">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-7">
           <div>
             <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-[#6B7280] mb-3">
               Digital Insights
@@ -53,22 +53,22 @@ export const BlogSection = () => {
               Practical advice on web development, SEO, marketing, design and launch growth.
             </p>
 
-            <div className="flex items-center gap-2.5 flex-shrink-0">
+            <div className="flex items-center gap-3 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => scroll("left")}
                 aria-label="Scroll articles left"
-                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
+                className="p-1.5 text-[#111111]/70 hover:text-[#34236C] transition-colors duration-200"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ArrowLeft className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => scroll("right")}
                 aria-label="Scroll articles right"
-                className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
+                className="p-1.5 text-[#111111]/70 hover:text-[#34236C] transition-colors duration-200"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>

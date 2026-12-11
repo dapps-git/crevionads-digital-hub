@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowUpRight, MapPin } from "lucide-react";
+import crevionLogo from "@/assets/crevion_ads_logo.webp";
 
 interface TechTool {
   name: string;
@@ -127,6 +128,8 @@ export const Footer = () => {
                   src={tool.icon}
                   alt={tool.name}
                   loading="lazy"
+                  width={20}
+                  height={20}
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
@@ -139,14 +142,11 @@ export const Footer = () => {
       </div>
 
       {/* ── Main Footer Content ── */}
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 pt-16 pb-10">
-        {/* Top Row: LET'S CONNECT + CTA */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-14 border-b border-[#111111]/15">
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 pt-12 pb-8">
+        {/* Top Row: CTA + Social Links */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-[#111111]/15 items-center">
           <div className="lg:col-span-6">
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] text-[#111111] mb-4 uppercase">
-              Let&apos;s Connect
-            </h2>
-            <p className="text-sm sm:text-base text-[#111111]/80 max-w-md leading-relaxed mb-7 font-medium">
+            <p className="text-base sm:text-lg text-[#111111]/85 max-w-md leading-relaxed mb-7 font-medium">
               Ready to turn your idea into a digital experience? Share your goals with us, and let&apos;s start building something meaningful together.
             </p>
             <a
@@ -245,6 +245,16 @@ export const Footer = () => {
               </li>
               <li>
                 <a
+                  href="https://wa.me/917907470108"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#34236C] transition-colors"
+                >
+                  🇮🇳 +91 79074 70108
+                </a>
+              </li>
+              <li>
+                <a
                   href="https://wa.me/971542545909"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -261,19 +271,26 @@ export const Footer = () => {
             <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#111111] mb-4">
               Location
             </h3>
-            <button
-              type="button"
-              onClick={() => setShowMap(true)}
-              className="text-left text-sm font-medium text-[#111111]/80 hover:text-[#34236C] transition-colors leading-relaxed"
-            >
-              CrevionAds
-              <br />
-              1st Floor, KPM Arcade,
-              <br />
-              Calicut Rd, Valanchery,
-              <br />
-              Kerala 676552
-            </button>
+            <div className="space-y-3 text-sm font-medium text-[#111111]/80 leading-relaxed">
+              <button
+                type="button"
+                onClick={() => setShowMap(true)}
+                className="text-left hover:text-[#34236C] transition-colors block"
+              >
+                CrevionAds
+                <br />
+                1st Floor, KPM Arcade,
+                <br />
+                Calicut Rd, Valanchery,
+                <br />
+                Kerala 676552
+              </button>
+              <p className="text-[#111111]/80">
+                HiLITE Business Park,
+                <br />
+                Calicut, Kerala
+              </p>
+            </div>
           </div>
 
           {/* Legal */}
@@ -296,10 +313,23 @@ export const Footer = () => {
           </div>
         </div>
 
-        {/* Bottom Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-[#111111]/75">
-          <p>© 2026 Crevion.ads. All rights reserved.</p>
-          <p>Developed &amp; Designed in Kerala, India</p>
+        {/* Bottom Logo & Copyright (Mobile: Logo first, then Copyright) */}
+        <div className="pt-6 flex flex-col-reverse md:flex-col gap-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-[#111111]/75 text-center sm:text-left">
+            <p>© 2026 Crevion.ads. All rights reserved.</p>
+            <p>Developed &amp; Designed in Kerala, India</p>
+          </div>
+
+          <div className="flex justify-center">
+            <img
+              src={crevionLogo}
+              alt="CrevionAds"
+              width={360}
+              height={178}
+              loading="lazy"
+              className="h-28 sm:h-40 md:h-48 lg:h-56 w-auto object-contain select-none"
+            />
+          </div>
         </div>
       </div>
 

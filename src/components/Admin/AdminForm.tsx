@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { Loader2, ChevronDown, ChevronUp, CheckCircle2, Circle } from "lucide-react";
+import { Loader2, ChevronDown, ChevronUp, CheckCircle2, Circle, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { API_BASE_URL, fetchBlogs } from "@/lib/api";
+import { API_BASE_URL, fetchBlogs, fetchServices } from "@/lib/api";
 
 interface AdminFormProps {
   type: string;
@@ -73,6 +73,12 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
     enabled: type === "blogs",
   });
 
+  const { data: allServices } = useQuery({
+    queryKey: ["services"],
+    queryFn: fetchServices,
+    enabled: type === "works",
+  });
+
   const [formData, setFormData] = useState<any>({
     title: initialData?.title || "",
     slug: initialData?.slug || "",
@@ -82,6 +88,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
     image: initialData?.image || "",
     mobileImage: initialData?.mobileImage || "",
     laptopImage: initialData?.laptopImage || "",
+    mockups: Array.isArray(initialData?.mockups) ? initialData.mockups : [],
     content: initialData?.content || "",
     detailedContent: initialData?.detailedContent || "",
     icon: initialData?.icon || "Smartphone",
@@ -127,6 +134,39 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleMultipleMockupUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const existingCount = (formData.mockups || []).length;
+    const remainingSlots = Math.max(0, 5 - existingCount);
+    if (remainingSlots === 0) {
+      toast.error("Maximum 5 mockup images allowed");
+      e.target.value = "";
+      return;
+    }
+    const filesToProcess = files.slice(0, remainingSlots);
+    try {
+      const compressedList = await Promise.all(
+        filesToProcess.map((file) => compressImageToWebP(file))
+      );
+      setFormData((prev: any) => ({
+        ...prev,
+        mockups: [...(prev.mockups || []), ...compressedList].slice(0, 5),
+      }));
+      toast.success(`${compressedList.length} mockup(s) added`);
+    } catch {
+      toast.error("Failed to process one or more mockups");
+    }
+    e.target.value = "";
+  };
+
+  const removeMockup = (index: number) => {
+    setFormData((prev: any) => ({
+      ...prev,
+      mockups: (prev.mockups || []).filter((_: string, idx: number) => idx !== index),
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -242,24 +282,24 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs text-zinc-500 uppercase tracking-wider">Client Name</label>
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">Client Name</label>
               <input
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
                 required
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                 placeholder="e.g. Arjun Menon"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-zinc-500 uppercase tracking-wider">Role / Title</label>
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">Role / Title</label>
               <input
                 name="role"
                 value={formData.role}
                 onChange={handleChange}
                 required
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                 placeholder="e.g. CEO"
               />
             </div>
@@ -267,23 +307,23 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs text-zinc-500 uppercase tracking-wider">Company</label>
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">Company</label>
               <input
                 name="company"
                 value={formData.company}
                 onChange={handleChange}
                 required
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                 placeholder="e.g. NovaTech Solutions"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-zinc-500 uppercase tracking-wider">Rating (1–5)</label>
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">Rating (1–5)</label>
               <select
                 name="rating"
                 value={formData.rating}
                 onChange={handleChange}
-                className="w-full bg-zinc-800 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
               >
                 {[5, 4, 3, 2, 1].map((r) => (
                   <option key={r} value={r}>
@@ -295,20 +335,20 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-zinc-500 uppercase tracking-wider">Testimonial Quote</label>
+            <label className="text-xs text-[#6B7280] uppercase tracking-wider">Testimonial Quote</label>
             <textarea
               name="quote"
               value={formData.quote}
               onChange={handleChange}
               required
               rows={4}
-              className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none resize-none"
+              className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none resize-none"
               placeholder="What did the client say?"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-zinc-500 uppercase tracking-wider">
+            <label className="text-xs text-[#6B7280] uppercase tracking-wider">
               Client Photo (URL or Upload, optional)
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -316,7 +356,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 name="image"
                 value={formData.image}
                 onChange={handleChange}
-                className="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                 placeholder="Photo URL or upload..."
               />
               <input
@@ -328,7 +368,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
               />
               <label
                 htmlFor="testimonial-img-upload"
-                className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-lg text-sm cursor-pointer transition-colors flex items-center justify-center whitespace-nowrap"
+                className="px-4 py-2 bg-[#F2E8FF] hover:bg-[#e5d5ff] border border-[#34236C]/15 text-[#34236C] font-medium rounded-lg text-sm cursor-pointer transition-colors flex items-center justify-center whitespace-nowrap"
               >
                 Choose File
               </label>
@@ -342,41 +382,55 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs text-zinc-500 uppercase tracking-wider">Title</label>
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">
+                {type === "works" ? "Project Title" : "Title"}
+              </label>
               <input
                 name="title"
                 value={formData.title}
                 onChange={handleChange}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
-                placeholder="Enter title"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                placeholder={type === "works" ? "Enter project name" : "Enter title"}
                 required
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-zinc-500 uppercase tracking-wider">
-                {type === "works" ? "Category" : "URL Slug"}
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">
+                {type === "works" ? "Select Service" : "URL Slug"}
               </label>
               {type === "works" ? (
                 <select
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
-                  className="w-full bg-zinc-800 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                   required
                 >
-                  <option value="">Select Category</option>
-                  <option value="Web Development">Web Development</option>
-                  <option value="Marketing">Marketing</option>
-                  <option value="Branding">Branding</option>
-                  <option value="Graphic Design">Graphic Design</option>
-                  <option value="App Development">App Development</option>
+                  <option value="">Select Service / Category</option>
+                  {Array.from(
+                    new Set([
+                      "Web Design",
+                      "UX/UI Design",
+                      "App Development",
+                      "Web Development",
+                      "Graphic Design",
+                      "Branding",
+                      "Marketing",
+                      "SEO",
+                      ...((allServices || []).map((s: any) => s.title).filter(Boolean)),
+                    ])
+                  ).map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
                 </select>
               ) : (
                 <input
                   name="slug"
                   value={formData.slug}
                   onChange={handleChange}
-                  className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                   placeholder="e-commerce-app"
                   required
                 />
@@ -385,15 +439,17 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-zinc-500 uppercase tracking-wider">
-              Image (URL or Upload — auto-compressed to WebP)
+            <label className="text-xs text-[#6B7280] uppercase tracking-wider">
+              {type === "works"
+                ? "Project Main Photo (URL or Upload — WebP)"
+                : "Image (URL or Upload — auto-compressed to WebP)"}
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 name="image"
                 value={formData.image}
                 onChange={handleChange}
-                className="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                 placeholder="Image URL or click upload..."
               />
               <input
@@ -405,13 +461,13 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
               />
               <label
                 htmlFor="image-upload"
-                className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-lg text-sm cursor-pointer transition-colors flex items-center justify-center whitespace-nowrap"
+                className="px-4 py-2 bg-[#F2E8FF] hover:bg-[#e5d5ff] border border-[#34236C]/15 text-[#34236C] font-medium rounded-lg text-sm cursor-pointer transition-colors flex items-center justify-center whitespace-nowrap"
               >
                 Choose File
               </label>
             </div>
             {formData.image && formData.image.startsWith("data:image") && (
-              <div className="mt-2 h-24 w-32 rounded-lg bg-white/5 border border-white/10 overflow-hidden relative">
+              <div className="mt-2 h-24 w-32 rounded-lg bg-[#F8F6FF] border border-zinc-200 text-[#111111] overflow-hidden relative">
                 <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
               </div>
             )}
@@ -420,13 +476,13 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
           {type === "works" && (
             <>
               <div className="space-y-1">
-                <label className="text-xs text-zinc-500 uppercase tracking-wider">Mobile View Image</label>
+                <label className="text-xs text-[#6B7280] uppercase tracking-wider">Mobile View Image</label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     name="mobileImage"
                     value={formData.mobileImage || ""}
                     onChange={handleChange}
-                    className="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                    className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                     placeholder="Mobile Image URL or upload..."
                   />
                   <input
@@ -438,7 +494,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                   />
                   <label
                     htmlFor="mobile-image-upload"
-                    className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-lg text-sm cursor-pointer transition-colors flex items-center justify-center whitespace-nowrap"
+                    className="px-4 py-2 bg-[#F2E8FF] hover:bg-[#e5d5ff] border border-[#34236C]/15 text-[#34236C] font-medium rounded-lg text-sm cursor-pointer transition-colors flex items-center justify-center whitespace-nowrap"
                   >
                     Choose File
                   </label>
@@ -446,13 +502,13 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs text-zinc-500 uppercase tracking-wider">Laptop View Image</label>
+                <label className="text-xs text-[#6B7280] uppercase tracking-wider">Laptop View Image</label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     name="laptopImage"
                     value={formData.laptopImage || ""}
                     onChange={handleChange}
-                    className="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                    className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                     placeholder="Laptop Image URL or upload..."
                   />
                   <input
@@ -464,23 +520,68 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                   />
                   <label
                     htmlFor="laptop-image-upload"
-                    className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-lg text-sm cursor-pointer transition-colors flex items-center justify-center whitespace-nowrap"
+                    className="px-4 py-2 bg-[#F2E8FF] hover:bg-[#e5d5ff] border border-[#34236C]/15 text-[#34236C] font-medium rounded-lg text-sm cursor-pointer transition-colors flex items-center justify-center whitespace-nowrap"
                   >
                     Choose File
                   </label>
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs text-[#6B7280] uppercase tracking-wider">
+                  Extra Mockups Gallery (Up to 5 Images, Optional — WebP)
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleMultipleMockupUpload}
+                    className="hidden"
+                    id="multiple-mockups-upload"
+                  />
+                  <label
+                    htmlFor="multiple-mockups-upload"
+                    className="px-4 py-2 bg-[#F2E8FF] hover:bg-[#e5d5ff] border border-[#34236C]/15 text-[#34236C] font-medium rounded-lg text-sm cursor-pointer transition-colors inline-flex items-center justify-center"
+                  >
+                    + Add Mockup Images
+                  </label>
+                  <span className="text-xs text-[#6B7280]">
+                    {(formData.mockups || []).length} / 5 mockup(s) attached
+                  </span>
+                </div>
+                {Array.isArray(formData.mockups) && formData.mockups.length > 0 && (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1">
+                    {formData.mockups.map((src: string, idx: number) => (
+                      <div
+                        key={idx}
+                        className="relative aspect-[4/3] rounded-lg overflow-hidden border border-zinc-200 bg-[#F8F6FF]"
+                      >
+                        <img src={src} alt={`Mockup ${idx + 1}`} className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => removeMockup(idx)}
+                          aria-label="Remove mockup"
+                          className="absolute top-1 right-1 p-1 rounded-full bg-black/70 text-white hover:bg-red-600 transition-colors"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </>
           )}
 
           {(type === "services" || type === "works") && (
             <div className="space-y-1">
-              <label className="text-xs text-zinc-500 uppercase tracking-wider">Short Description</label>
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">Short Description</label>
               <input
                 name={type === "works" ? "description" : "desc"}
                 value={type === "works" ? formData.description : formData.desc}
                 onChange={handleChange}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                 placeholder="Brief overview or description"
               />
             </div>
@@ -488,12 +589,12 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
 
           {type === "services" && (
             <div className="space-y-1">
-              <label className="text-xs text-zinc-500 uppercase tracking-wider">Icon</label>
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">Icon</label>
               <select
                 name="icon"
                 value={formData.icon}
                 onChange={handleChange}
-                className="w-full bg-zinc-800 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
               >
                 <option value="Smartphone">Smartphone</option>
                 <option value="Globe">Globe</option>
@@ -510,7 +611,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
 
           {(type === "blogs" || type === "services") && (
             <div className="space-y-1">
-              <label className="text-xs text-zinc-500 uppercase tracking-wider">
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">
                 {type === "blogs" ? "Blog Content (supports H1, H2, H3 HTML tags)" : "Detailed Content"}
               </label>
               <textarea
@@ -518,7 +619,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 value={type === "blogs" ? formData.content : formData.detailedContent}
                 onChange={handleChange}
                 rows={5}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none resize-y"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none resize-y"
                 placeholder="Write your content here (e.g. <h2>Section Heading</h2><p>...</p>)"
               />
             </div>
@@ -526,12 +627,12 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
 
           {type === "works" && (
             <div className="space-y-1">
-              <label className="text-xs text-zinc-500 uppercase tracking-wider">Project Link (Optional)</label>
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">Project Link (Optional)</label>
               <input
                 name="link"
                 value={formData.link}
                 onChange={handleChange}
-                className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                 placeholder="https://..."
               />
             </div>
@@ -541,35 +642,35 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs text-zinc-500 uppercase tracking-wider">Author</label>
+                  <label className="text-xs text-[#6B7280] uppercase tracking-wider">Author</label>
                   <input
                     name="author"
                     value={formData.author}
                     onChange={handleChange}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                    className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                     placeholder="Author name"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-zinc-500 uppercase tracking-wider">
+                  <label className="text-xs text-[#6B7280] uppercase tracking-wider">
                     Tags (comma-separated)
                   </label>
                   <input
                     name="tags"
                     value={formData.tags}
                     onChange={handleChange}
-                    className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                    className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                     placeholder="seo, marketing, web"
                   />
                 </div>
               </div>
 
               {/* ──────────────── OPTIONAL BLOG SEO PANEL ──────────────── */}
-              <div className="border border-white/10 rounded-xl bg-white/[0.02] overflow-hidden">
+              <div className="border border-zinc-200 rounded-xl bg-white/[0.02] overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setShowSeoPanel((prev) => !prev)}
-                  className="w-full flex items-center justify-between px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-zinc-300 hover:bg-white/5 transition-colors"
+                  className="w-full flex items-center justify-between px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#374151] hover:bg-zinc-100 transition-colors"
                 >
                   <span>
                     SEO &amp; Publishing Options (Optional — {seoChecklist.filter((c) => c.done).length}/
@@ -579,7 +680,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 </button>
 
                 {showSeoPanel && (
-                  <div className="p-4 border-t border-white/10 space-y-4">
+                  <div className="p-4 border-t border-zinc-200 space-y-4">
                     {/* Live SEO Checklist */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 rounded-lg bg-black/40 border border-white/5">
                       {seoChecklist.map((item) => (
@@ -589,7 +690,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           ) : (
                             <Circle className="w-3.5 h-3.5 text-zinc-600 flex-shrink-0" />
                           )}
-                          <span className={item.done ? "text-zinc-200" : "text-zinc-500"}>
+                          <span className={item.done ? "text-[#111111]" : "text-[#6B7280]"}>
                             {item.label}
                           </span>
                         </div>
@@ -598,7 +699,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-xs text-zinc-500 uppercase tracking-wider flex justify-between">
+                        <label className="text-xs text-[#6B7280] uppercase tracking-wider flex justify-between">
                           <span>SEO Title</span>
                           <span>{(formData.seoTitle || "").length}/60</span>
                         </label>
@@ -606,27 +707,27 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           name="seoTitle"
                           value={formData.seoTitle}
                           onChange={handleChange}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                           placeholder="Custom SEO title (optional)"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs text-zinc-500 uppercase tracking-wider">
+                        <label className="text-xs text-[#6B7280] uppercase tracking-wider">
                           Focus Keyword
                         </label>
                         <input
                           name="focusKeyword"
                           value={formData.focusKeyword}
                           onChange={handleChange}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                           placeholder="e.g. web development kerala"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs text-zinc-500 uppercase tracking-wider flex justify-between">
+                      <label className="text-xs text-[#6B7280] uppercase tracking-wider flex justify-between">
                         <span>Meta Description</span>
                         <span>{(formData.metaDescription || "").length}/160</span>
                       </label>
@@ -635,34 +736,34 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                         value={formData.metaDescription}
                         onChange={handleChange}
                         rows={2}
-                        className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none resize-none"
+                        className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none resize-none"
                         placeholder="Short summary for search engines (optional)"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-xs text-zinc-500 uppercase tracking-wider">
+                        <label className="text-xs text-[#6B7280] uppercase tracking-wider">
                           Secondary Keywords (comma-separated)
                         </label>
                         <input
                           name="secondaryKeywords"
                           value={formData.secondaryKeywords}
                           onChange={handleChange}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                           placeholder="ui ux design, seo services"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs text-zinc-500 uppercase tracking-wider">
+                        <label className="text-xs text-[#6B7280] uppercase tracking-wider">
                           Image Alt Text
                         </label>
                         <input
                           name="imageAlt"
                           value={formData.imageAlt}
                           onChange={handleChange}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                           placeholder="Describe the featured image"
                         />
                       </div>
@@ -670,14 +771,14 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-xs text-zinc-500 uppercase tracking-wider">
+                        <label className="text-xs text-[#6B7280] uppercase tracking-wider">
                           Canonical URL
                         </label>
                         <input
                           name="canonicalUrl"
                           value={formData.canonicalUrl}
                           onChange={handleChange}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                           placeholder={
                             formData.slug
                               ? `https://www.crevionads.com/blog/${formData.slug}`
@@ -687,7 +788,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs text-zinc-500 uppercase tracking-wider">
+                        <label className="text-xs text-[#6B7280] uppercase tracking-wider">
                           Open Graph (OG) Image URL
                         </label>
                         <div className="flex gap-2">
@@ -695,7 +796,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                             name="ogImage"
                             value={formData.ogImage}
                             onChange={handleChange}
-                            className="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                            className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
                             placeholder="OG image URL or upload..."
                           />
                           <input
@@ -707,7 +808,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           />
                           <label
                             htmlFor="og-image-upload"
-                            className="px-3 py-2 bg-white/10 hover:bg-white/20 border border-white/10 rounded-lg text-xs cursor-pointer flex items-center"
+                            className="px-3 py-2 bg-[#F2E8FF] hover:bg-[#e5d5ff] border border-[#34236C]/15 text-[#34236C] font-medium rounded-lg text-xs cursor-pointer flex items-center"
                           >
                             Upload
                           </label>
@@ -717,7 +818,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1">
-                        <label className="text-xs text-zinc-500 uppercase tracking-wider">
+                        <label className="text-xs text-[#6B7280] uppercase tracking-wider">
                           Internal Links (Label | /path, one per line)
                         </label>
                         <textarea
@@ -725,13 +826,13 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           value={formData.internalLinksText}
                           onChange={handleChange}
                           rows={2}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-xs focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-xs focus:ring-1 focus:ring-brand-primary outline-none"
                           placeholder="Web Development Services | /services/web-development"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs text-zinc-500 uppercase tracking-wider">
+                        <label className="text-xs text-[#6B7280] uppercase tracking-wider">
                           External Links (Label | https://..., one per line)
                         </label>
                         <textarea
@@ -739,7 +840,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           value={formData.externalLinksText}
                           onChange={handleChange}
                           rows={2}
-                          className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-xs focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-xs focus:ring-1 focus:ring-brand-primary outline-none"
                           placeholder="Google Search Central | https://developers.google.com/search"
                         />
                       </div>
@@ -748,20 +849,20 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                     {/* Related Blogs Selector */}
                     {availableRelatedBlogs.length > 0 && (
                       <div className="space-y-2">
-                        <label className="text-xs text-zinc-500 uppercase tracking-wider block">
+                        <label className="text-xs text-[#6B7280] uppercase tracking-wider block">
                           Related Blogs (Optional)
                         </label>
                         <div className="max-h-32 overflow-y-auto space-y-1.5 p-2.5 rounded-lg bg-black/30 border border-white/5">
                           {availableRelatedBlogs.map((b: any) => (
                             <label
                               key={b._id || b.slug}
-                              className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer hover:text-white"
+                              className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer hover:text-white"
                             >
                               <input
                                 type="checkbox"
                                 checked={(formData.relatedBlogSlugs || []).includes(b.slug)}
                                 onChange={() => toggleRelatedBlog(b.slug)}
-                                className="rounded border-white/20 bg-white/5"
+                                className="rounded border-white/20 bg-[#F8F6FF]"
                               />
                               <span className="line-clamp-1">{b.title}</span>
                             </label>
@@ -772,7 +873,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
 
                     {/* Schema & Sitemap Toggles */}
                     <div className="flex flex-wrap gap-6 pt-1">
-                      <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                      <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={!!formData.includeInSitemap}
@@ -782,12 +883,12 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                               includeInSitemap: e.target.checked,
                             }))
                           }
-                          className="rounded border-white/20 bg-white/5"
+                          className="rounded border-white/20 bg-[#F8F6FF]"
                         />
                         <span>Include in XML Sitemap</span>
                       </label>
 
-                      <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                      <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={!!formData.enableArticleSchema}
@@ -797,7 +898,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                               enableArticleSchema: e.target.checked,
                             }))
                           }
-                          className="rounded border-white/20 bg-white/5"
+                          className="rounded border-white/20 bg-[#F8F6FF]"
                         />
                         <span>Enable Article JSON-LD Schema</span>
                       </label>
@@ -814,7 +915,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
         <button
           type="button"
           onClick={onClose}
-          className="order-2 sm:order-1 flex-1 px-4 py-3 rounded-xl border border-white/10 text-zinc-400 hover:bg-white/5 transition-colors text-sm font-medium"
+          className="order-2 sm:order-1 flex-1 px-4 py-3 rounded-xl border border-zinc-200 text-[#6B7280] hover:bg-zinc-100 transition-colors text-sm font-medium"
         >
           Cancel
         </button>

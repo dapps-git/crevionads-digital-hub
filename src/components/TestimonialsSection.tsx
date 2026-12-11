@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchTestimonials } from "@/lib/api";
-import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 
 interface Testimonial {
   _id: string;
@@ -114,30 +114,30 @@ export const TestimonialsSection = () => {
   return (
     <section
       id="testimonials"
-      className="bg-[#F8F6FF] py-20 md:py-24 font-sans border-t border-zinc-100"
+      className="bg-[#F8F6FF] py-12 md:py-16 font-sans border-b border-zinc-100"
     >
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-        <div className="relative flex flex-col items-center justify-center text-center mb-10">
+        <div className="relative flex flex-col items-center justify-center text-center mb-7">
           <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-medium tracking-[-0.03em] text-[#111111] leading-[1.15]">
             Our Reviews<span className="text-[#6A00FF]">.</span>
           </h2>
 
-          <div className="mt-4 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 flex items-center gap-2.5">
+          <div className="mt-3 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 flex items-center gap-3">
             <button
               type="button"
               onClick={() => scroll("left")}
               aria-label="Scroll reviews left"
-              className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
+              className="p-1.5 text-[#111111]/70 hover:text-[#34236C] transition-colors duration-200"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => scroll("right")}
               aria-label="Scroll reviews right"
-              className="w-11 h-11 rounded-full border border-zinc-200 hover:border-[#34236C] bg-white hover:bg-[#F5F2FF] text-[#111111] hover:text-[#34236C] flex items-center justify-center transition-colors duration-200 shadow-sm"
+              className="p-1.5 text-[#111111]/70 hover:text-[#34236C] transition-colors duration-200"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
