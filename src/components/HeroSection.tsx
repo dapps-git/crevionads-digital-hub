@@ -98,8 +98,6 @@ export const HeroSection = () => {
       <div className="max-w-[1440px] mx-auto">
         <div
           className="relative h-[560px] sm:h-[620px] lg:h-[660px] rounded-[28px] md:rounded-[36px] overflow-hidden flex flex-col justify-between"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
