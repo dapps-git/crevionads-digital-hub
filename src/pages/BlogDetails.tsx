@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { SEO } from "@/components/SEO";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { ArrowLeft, Calendar, User } from "lucide-react";
+import { ArrowLeft, Calendar, User, ExternalLink, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { fetchBlogBySlug, fetchBlogs } from "@/lib/api";
@@ -55,21 +55,72 @@ const BlogDetails = () => {
   }
 
   const stripHtml = (html: string) => html.replace(/<[^>]*>/g, "");
-  const recentBlogs = (allBlogs || [])
-    .filter((b: any) => b.slug !== blogSlug)
-    .slice(0, 5);
+  const canonical = blog.canonicalUrl?.trim() || `https://www.crevionads.com/blog/${blogSlug}`;
+  const seoTitle = blog.seoTitle?.trim() || `${blog.title} | CrevionAds Blog`;
+  const metaDescription =
+    blog.metaDescription?.trim() || stripHtml(blog.content || "").substring(0, 160);
+  const ogImage = blog.ogImage?.trim() || blog.image || undefined;
+  const keywordsList = [
+    blog.focusKeyword,
+    ...(Array.isArray(blog.secondaryKeywords) ? blog.secondaryKeywords : []),
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const articleSchema =
+    blog.enableArticleSchema !== false
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: blog.seoTitle?.trim() || blog.title,
+          description: metaDescription,
+          image: ogImage ? [ogImage] : undefined,
+          author: {
+            "@type": "Person",
+            name: blog.author || "CrevionAds",
+          },
+          publisher: {
+            "@type": "Organization",
+            name: "CrevionAds",
+            url: "https://www.crevionads.com",
+          },
+          datePublished: blog.createdAt,
+          dateModified: blog.updatedAt || blog.createdAt,
+          mainEntityOfPage: {
+            "@type": "WebPage",
+            "@id": canonical,
+          },
+        }
+      : null;
+
+  // Prioritize explicitly linked related blogs if provided, otherwise fall back to recent blogs
+  const otherBlogs = (allBlogs || []).filter((b: any) => b.slug !== blogSlug);
+  const selectedRelated = Array.isArray(blog.relatedBlogSlugs) && blog.relatedBlogSlugs.length > 0
+    ? otherBlogs.filter((b: any) => blog.relatedBlogSlugs.includes(b.slug))
+    : [];
+  const sidebarBlogs = (selectedRelated.length > 0 ? selectedRelated : otherBlogs).slice(0, 5);
+
+  const internalLinks = Array.isArray(blog.internalLinks)
+    ? blog.internalLinks.filter((l: any) => l?.url)
+    : [];
+  const externalLinks = Array.isArray(blog.externalLinks)
+    ? blog.externalLinks.filter((l: any) => l?.url)
+    : [];
 
   return (
     <div className="min-h-screen bg-white text-[#111111] pt-20 font-sans">
       <SEO
-        title={`${blog.title} | CrevionAds Blog`}
-        description={stripHtml(blog.content).substring(0, 160)}
-        canonical={`https://www.crevionads.com/blog/${blogSlug}`}
+        title={seoTitle}
+        description={metaDescription}
+        canonical={canonical}
+        type="article"
+        ogImage={ogImage}
+        keywords={keywordsList || undefined}
+        schemaData={articleSchema}
       />
       <Navbar />
 
       <main className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-10 md:py-16">
-        {/* Back Nav */}
         <button
           onClick={() => navigate("/")}
           className="inline-flex items-center text-[#6B7280] hover:text-[#34236C] transition-colors mb-6 group text-xs font-semibold uppercase tracking-wider"
@@ -78,7 +129,6 @@ const BlogDetails = () => {
           Back to Home
         </button>
 
-        {/* Two-Column Laptop Layout / Single-Column Mobile */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Title + Featured Image + Content */}
           <article className="lg:col-span-8">
@@ -91,7 +141,6 @@ const BlogDetails = () => {
                 {blog.title}
               </h1>
 
-              {/* Subtle Meta */}
               <div className="flex flex-wrap items-center gap-3 text-xs text-[#6B7280] mb-6">
                 <span className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-[#34236C]" />
@@ -112,18 +161,16 @@ const BlogDetails = () => {
                 )}
               </div>
 
-              {/* Featured Image */}
               {blog.image && (
                 <div className="rounded-[20px] overflow-hidden mb-8 aspect-[16/9] bg-zinc-100 shadow-sm">
                   <img
                     src={blog.image}
-                    alt={blog.title}
+                    alt={blog.imageAlt?.trim() || blog.title}
                     className="w-full h-full object-cover"
                   />
                 </div>
               )}
 
-              {/* Article Body */}
               <div
                 className="prose prose-zinc max-w-none text-[#374151] leading-relaxed text-base sm:text-[17px]
                 prose-h2:font-display prose-h2:text-[#111111] prose-h2:font-medium prose-h2:tracking-tight
@@ -133,19 +180,68 @@ const BlogDetails = () => {
                 prose-img:rounded-xl prose-img:shadow-sm"
                 dangerouslySetInnerHTML={{ __html: blog.content }}
               />
+
+              {/* Optional Internal & External Links */}
+              {(internalLinks.length > 0 || externalLinks.length > 0) && (
+                <div className="mt-10 pt-8 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  {internalLinks.length > 0 && (
+                    <div>
+                      <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-[#6B7280] mb-3">
+                        Explore More on CrevionAds
+                      </h2>
+                      <ul className="space-y-2">
+                        {internalLinks.map((lnk: any, idx: number) => (
+                          <li key={idx}>
+                            <Link
+                              to={lnk.url}
+                              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#34236C] hover:underline"
+                            >
+                              <ArrowRight className="w-3.5 h-3.5" />
+                              {lnk.label || lnk.url}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {externalLinks.length > 0 && (
+                    <div>
+                      <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-[#6B7280] mb-3">
+                        External Resources
+                      </h2>
+                      <ul className="space-y-2">
+                        {externalLinks.map((lnk: any, idx: number) => (
+                          <li key={idx}>
+                            <a
+                              href={lnk.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#34236C] hover:underline"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              {lnk.label || lnk.url}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
             </motion.div>
           </article>
 
-          {/* Right Column: Recent Blogs Sidebar */}
-          {recentBlogs.length > 0 && (
+          {/* Right Column: Related / Recent Blogs Sidebar */}
+          {sidebarBlogs.length > 0 && (
             <aside className="lg:col-span-4 lg:sticky lg:top-24">
               <div className="rounded-2xl border border-zinc-200 bg-white p-6">
                 <h2 className="font-display text-base font-semibold text-[#111111] mb-5">
-                  Recent blogs
+                  {selectedRelated.length > 0 ? "Related blogs" : "Recent blogs"}
                 </h2>
 
                 <div className="flex flex-col gap-5">
-                  {recentBlogs.map((item: any) => (
+                  {sidebarBlogs.map((item: any) => (
                     <Link
                       key={item._id || item.slug}
                       to={`/blog/${item.slug}`}
@@ -157,7 +253,7 @@ const BlogDetails = () => {
                             item.image ||
                             "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b"
                           }
-                          alt={item.title}
+                          alt={item.imageAlt || item.title}
                           loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
