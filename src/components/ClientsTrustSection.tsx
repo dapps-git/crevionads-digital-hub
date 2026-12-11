@@ -8,10 +8,14 @@ const logoModules = import.meta.glob("../clients/*.{webp,png,PNG,jpg,jpeg,svg}",
 });
 
 const priorityOrder = [
+  "connect-and-go",
+  "mistora",
+  "arcix-pharma",
   "01-sercher",
-  "02-jack-rider",
-  "03-orient-energy",
   "04-midway-mandi",
+  "bmr-restaurant",
+  "clearcargo",
+  "02-jack-rider",
   "06-logos-books",
 ];
 
@@ -53,16 +57,38 @@ export const ClientsTrustSection = () => {
 
         <div className="grid grid-cols-3 lg:grid-cols-6 border-t border-l border-zinc-200 max-w-5xl mx-auto">
           {visibleLogos.map((logo) => {
-            const isAquaPool = logo.filename.toLowerCase().includes("aquapool");
-            const isWesternBakery = logo.filename.toLowerCase().includes("western");
+            const lowerName = logo.filename.toLowerCase();
+            const isAquaPool = lowerName.includes("aquapool");
+            const isWesternBakery = lowerName.includes("western");
+            const isExtraLargePadded =
+              lowerName.includes("connect-and-go") ||
+              lowerName.includes("mistora") ||
+              lowerName.includes("bmr-restaurant") ||
+              lowerName.includes("service-guardians");
+            const isLarge =
+              lowerName.includes("arcix-pharma") ||
+              lowerName.includes("orange-child-development") ||
+              lowerName.includes("srflames") ||
+              lowerName.includes("mgm-group") ||
+              lowerName.includes("04-midway-mandi");
             const cleanName = logo.filename
               .replace(/\.[^/.]+$/, "")
               .replace(/[-_]/g, " ");
 
+            const sizeClass = isExtraLargePadded
+              ? "max-h-20 sm:max-h-24 scale-125"
+              : isAquaPool
+                ? "max-h-16 sm:max-h-20 scale-125"
+                : isLarge
+                  ? "max-h-14 sm:max-h-16 scale-125"
+                  : isWesternBakery
+                    ? "max-h-14 sm:max-h-16 scale-110"
+                    : "max-h-10 sm:max-h-12";
+
             return (
               <div
                 key={logo.filename}
-                className="border-r border-b border-zinc-200 h-24 sm:h-28 flex items-center justify-center p-4 sm:p-6 bg-white hover:bg-[#F8F5FF] transition-colors duration-200"
+                className="border-r border-b border-zinc-200 h-24 sm:h-28 flex items-center justify-center p-4 sm:p-6 bg-white hover:bg-[#F8F5FF] transition-colors duration-200 overflow-hidden"
               >
                 <img
                   src={logo.url}
@@ -71,13 +97,7 @@ export const ClientsTrustSection = () => {
                   height={48}
                   loading="lazy"
                   decoding="async"
-                  className={`object-contain ${
-                    isAquaPool
-                      ? "max-h-16 sm:max-h-20 scale-125"
-                      : isWesternBakery
-                        ? "max-h-14 sm:max-h-16 scale-110"
-                        : "max-h-10 sm:max-h-12"
-                  }`}
+                  className={`object-contain ${sizeClass}`}
                 />
               </div>
             );

@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { SEO } from "@/components/SEO";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { Skeleton } from "@/components/ui/skeleton";
 import { fetchServiceBySlug, fetchWorks } from "@/lib/api";
 
 const normalizeText = (value?: string) =>
@@ -14,13 +15,13 @@ const ServiceDetails = () => {
   const { serviceSlug } = useParams();
   const navigate = useNavigate();
 
-  const { data: service, isLoading, error } = useQuery({
+  const { data: service, isLoading: isServiceLoading, error } = useQuery({
     queryKey: ["service", serviceSlug],
     queryFn: () => fetchServiceBySlug(serviceSlug as string),
     enabled: !!serviceSlug,
   });
 
-  const { data: works } = useQuery({
+  const { data: works, isLoading: isWorksLoading } = useQuery({
     queryKey: ["works"],
     queryFn: fetchWorks,
   });
@@ -29,11 +30,38 @@ const ServiceDetails = () => {
     window.scrollTo(0, 0);
   }, [serviceSlug]);
 
+  const isLoading = isServiceLoading || isWorksLoading;
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[#34236C] border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-[#6B7280] text-sm font-medium">Loading service details...</p>
+      <div className="min-h-screen bg-white text-[#111111] font-sans overflow-x-clip">
+        <Navbar />
+        <main className="pt-16 pb-16">
+          <section className="py-4 md:py-8">
+            <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+              <div className="mb-4">
+                <Link
+                  to="/#services"
+                  aria-label="Back to services"
+                  className="inline-flex items-center p-1 text-[#6B7280] hover:text-[#34236C] transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div key={idx} className="block">
+                    <Skeleton className="aspect-[4/3] w-full rounded-xl bg-zinc-200/70" />
+                    <div className="mt-2 flex justify-end">
+                      <Skeleton className="w-4 h-4 rounded bg-zinc-200/70" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </main>
+        <Footer />
       </div>
     );
   }
