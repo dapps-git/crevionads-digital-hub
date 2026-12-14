@@ -283,12 +283,27 @@ export const Footer = () => {
             </ul>
           </div>
 
-          {/* Location */}
+          {/* Locations */}
           <div>
             <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#111111] mb-4">
-              Location
+              Locations
             </h3>
             <div className="space-y-3.5 text-sm font-medium text-[#111111]/80 leading-relaxed">
+              <button
+                type="button"
+                onClick={() => setActiveLocation("calicut")}
+                className="flex items-start gap-2 text-left hover:text-[#34236C] transition-colors group"
+              >
+                <MapPin className="w-4 h-4 text-[#34236C] flex-shrink-0 mt-1 group-hover:scale-110 transition-transform" />
+                <span>
+                  <span className="block font-semibold text-[#111111]">Head Office</span>
+                  HiLITE Business Park,
+                  <br />
+                  Phase 2, 1st Floor,
+                  <br />
+                  Calicut, Kerala
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={() => setActiveLocation("valanchery")}
@@ -303,20 +318,6 @@ export const Footer = () => {
                   Calicut Rd, Valanchery,
                   <br />
                   Kerala 676552
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveLocation("calicut")}
-                className="flex items-start gap-2 text-left hover:text-[#34236C] transition-colors group"
-              >
-                <MapPin className="w-4 h-4 text-[#34236C] flex-shrink-0 mt-1 group-hover:scale-110 transition-transform" />
-                <span>
-                  Phase 2, 1st Floor,
-                  <br />
-                  HiLITE Business Park,
-                  <br />
-                  Calicut, Kerala
                 </span>
               </button>
             </div>
