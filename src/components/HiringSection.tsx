@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Briefcase, Clock, MapPin, X } from "lucide-react";
-import { fetchJobs } from "@/lib/api";
+import { fetchJobs, submitJobApplication } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface JobItem {
@@ -78,12 +78,25 @@ export const HiringSection = () => {
     e.preventDefault();
     if (!selectedJob) return;
 
+    const trimmedName = applicant.name.trim();
+    const trimmedPhone = applicant.phone.trim();
+    const trimmedAddress = applicant.address.trim();
+
+    submitJobApplication({
+      jobId: selectedJob._id,
+      position: selectedJob.position,
+      workMode: selectedJob.workMode,
+      name: trimmedName,
+      phone: trimmedPhone,
+      address: trimmedAddress,
+    }).catch(() => {});
+
     const message = [
       `Hi CrevionAds, I would like to apply for the *${selectedJob.position}* (${selectedJob.workMode}) position.`,
       ``,
-      `*Name:* ${applicant.name.trim()}`,
-      `*Phone:* ${applicant.phone.trim()}`,
-      `*Address:* ${applicant.address.trim()}`,
+      `*Name:* ${trimmedName}`,
+      `*Phone:* ${trimmedPhone}`,
+      `*Address:* ${trimmedAddress}`,
     ].join("\n");
 
     const whatsappUrl = `https://wa.me/918113908262?text=${encodeURIComponent(message)}`;
@@ -211,7 +224,7 @@ export const HiringSection = () => {
                   value={applicant.name}
                   onChange={(e) => setApplicant((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="Enter your name"
-                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-xl px-4 py-2.5 text-sm focus:ring-1 focus:ring-[#6A00FF] outline-none"
+                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-xl px-4 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-0"
                 />
               </div>
 
@@ -225,7 +238,7 @@ export const HiringSection = () => {
                   value={applicant.phone}
                   onChange={(e) => setApplicant((prev) => ({ ...prev, phone: e.target.value }))}
                   placeholder="Enter your phone number"
-                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-xl px-4 py-2.5 text-sm focus:ring-1 focus:ring-[#6A00FF] outline-none"
+                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-xl px-4 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-0"
                 />
               </div>
 
@@ -239,7 +252,7 @@ export const HiringSection = () => {
                   value={applicant.address}
                   onChange={(e) => setApplicant((prev) => ({ ...prev, address: e.target.value }))}
                   placeholder="Enter your address"
-                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-xl px-4 py-2.5 text-sm focus:ring-1 focus:ring-[#6A00FF] outline-none resize-none"
+                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-xl px-4 py-2.5 text-base sm:text-sm focus:outline-none focus:ring-0 resize-none"
                 />
               </div>
 

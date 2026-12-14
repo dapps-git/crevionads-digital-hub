@@ -4,11 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   LogOut, Plus, Edit, Trash2, Search, X, 
-  FileText, Briefcase, Settings, Menu, MessageSquare, UserPlus
+  FileText, Briefcase, Settings, Menu, MessageSquare, UserPlus, Users
 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { fetchServices, fetchBlogs, fetchWorks, fetchTestimonials, fetchJobs, API_BASE_URL } from "@/lib/api";
+import { fetchServices, fetchBlogs, fetchWorks, fetchTestimonials, fetchJobs, fetchApplications, API_BASE_URL } from "@/lib/api";
 import AdminForm from "@/components/Admin/AdminForm";
 import crevionLogo from "@/assets/crevion_ads_logo.webp";
 
@@ -27,6 +27,11 @@ const AdminDashboard = () => {
   const { data: works } = useQuery({ queryKey: ["works"], queryFn: fetchWorks });
   const { data: testimonials } = useQuery({ queryKey: ["testimonials"], queryFn: fetchTestimonials });
   const { data: jobs } = useQuery({ queryKey: ["jobs"], queryFn: fetchJobs });
+  const { data: applications } = useQuery({
+    queryKey: ["applications"],
+    queryFn: () => fetchApplications(admin?.token || ""),
+    enabled: !!admin?.token,
+  });
 
   // Delete Mutation
   const deleteMutation = useMutation({
@@ -69,6 +74,7 @@ const AdminDashboard = () => {
       case "works": return works;
       case "testimonials": return testimonials;
       case "jobs": return jobs;
+      case "applications": return applications;
       default: return [];
     }
   };
@@ -79,6 +85,7 @@ const AdminDashboard = () => {
     { id: "works", label: "Projects", icon: Briefcase, count: works?.length || 0 },
     { id: "testimonials", label: "Testimonials", icon: MessageSquare, count: testimonials?.length || 0 },
     { id: "jobs", label: "Hiring", icon: UserPlus, count: jobs?.length || 0 },
+    { id: "applications", label: "Applications", icon: Users, count: applications?.length || 0 },
   ];
 
   return (
@@ -186,12 +193,14 @@ const AdminDashboard = () => {
             <p className="text-[#6B7280] text-sm mt-1">Manage your website&apos;s dynamic content</p>
           </div>
           
-          <button 
-            onClick={() => { setEditingItem(null); setIsModalOpen(true); }}
-            className="bg-[#34236C] hover:bg-[#231550] text-white font-semibold flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl shadow-sm transition-colors"
-          >
-            <Plus size={20} /> Add New {activeTab === "works" ? "project" : activeTab.slice(0, -1)}
-          </button>
+          {activeTab !== "applications" && (
+            <button 
+              onClick={() => { setEditingItem(null); setIsModalOpen(true); }}
+              className="bg-[#34236C] hover:bg-[#231550] text-white font-semibold flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl shadow-sm transition-colors"
+            >
+              <Plus size={20} /> Add New {activeTab === "works" ? "project" : activeTab.slice(0, -1)}
+            </button>
+          )}
         </header>
 
         {/* Content Table Container */}
@@ -200,10 +209,22 @@ const AdminDashboard = () => {
             <thead>
               <tr className="border-b border-zinc-200 bg-[#F8F6FF]">
                 <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  {activeTab === "testimonials" ? "Client Name" : activeTab === "jobs" ? "Position" : "Title"}
+                  {activeTab === "testimonials"
+                    ? "Client Name"
+                    : activeTab === "jobs"
+                      ? "Position"
+                      : activeTab === "applications"
+                        ? "Applicant"
+                        : "Title"}
                 </th>
                 <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  {activeTab === "testimonials" ? "Company & Role" : activeTab === "jobs" ? "Mode & Experience" : "Category"}
+                  {activeTab === "testimonials"
+                    ? "Company & Role"
+                    : activeTab === "jobs"
+                      ? "Mode & Experience"
+                      : activeTab === "applications"
+                        ? "Position & Contact"
+                        : "Category"}
                 </th>
                 <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] uppercase tracking-wider">Date</th>
                 <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] uppercase tracking-wider text-right">Actions</th>
@@ -222,30 +243,46 @@ const AdminDashboard = () => {
                         </div>
                       )}
                       <span className="font-medium text-sm text-[#111111] line-clamp-1">
-                        {activeTab === "testimonials" ? item.name : activeTab === "jobs" ? item.position : item.title}
+                        {activeTab === "testimonials" || activeTab === "applications"
+                          ? item.name
+                          : activeTab === "jobs"
+                            ? item.position
+                            : item.title}
                       </span>
                     </div>
                   </td>
                   <td className="px-6 py-4 text-[#6B7280] text-xs">
-                    <span className="px-2.5 py-1 rounded-md bg-[#F5F2FF] text-[#34236C] font-medium">
-                      {activeTab === "testimonials" 
-                        ? `${item.company} (${item.role})` 
-                        : activeTab === "jobs"
-                          ? `${item.workMode} • ${item.experience}${item.isActive === false ? " (Closed)" : ""}`
-                          : (item.slug || item.category || "N/A")}
-                    </span>
+                    {activeTab === "applications" ? (
+                      <div className="space-y-1">
+                        <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#F5F2FF] text-[#34236C] font-medium">
+                          {item.position}{item.workMode ? ` (${item.workMode})` : ""}
+                        </span>
+                        <div className="text-[#111111] font-medium">{item.phone}</div>
+                        <div className="text-[#6B7280] line-clamp-2 max-w-xs">{item.address}</div>
+                      </div>
+                    ) : (
+                      <span className="px-2.5 py-1 rounded-md bg-[#F5F2FF] text-[#34236C] font-medium">
+                        {activeTab === "testimonials" 
+                          ? `${item.company} (${item.role})` 
+                          : activeTab === "jobs"
+                            ? `${item.workMode} • ${item.experience}${item.isActive === false ? " (Closed)" : ""}`
+                            : (item.slug || item.category || "N/A")}
+                      </span>
+                    )}
                   </td>
                   <td className="px-6 py-4 text-[#6B7280] text-xs whitespace-nowrap">
                     {new Date(item.createdAt).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <button 
-                        onClick={() => { setEditingItem(item); setIsModalOpen(true); }}
-                        className="p-2 hover:bg-[#F5F2FF] rounded-lg text-[#6B7280] hover:text-[#34236C] transition-colors"
-                      >
-                        <Edit size={16} />
-                      </button>
+                      {activeTab !== "applications" && (
+                        <button 
+                          onClick={() => { setEditingItem(item); setIsModalOpen(true); }}
+                          className="p-2 hover:bg-[#F5F2FF] rounded-lg text-[#6B7280] hover:text-[#34236C] transition-colors"
+                        >
+                          <Edit size={16} />
+                        </button>
+                      )}
                       <button 
                         onClick={() => handleDelete(item._id)}
                         className="p-2 hover:bg-red-50 rounded-lg text-[#6B7280] hover:text-red-600 transition-colors"
