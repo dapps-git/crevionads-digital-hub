@@ -101,6 +101,11 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
     company: initialData?.company || "",
     quote: initialData?.quote || "",
     rating: initialData?.rating || 5,
+    // Job / Hiring fields
+    position: initialData?.position || "",
+    experience: initialData?.experience || "",
+    workMode: initialData?.workMode || "Onsite",
+    isActive: initialData?.isActive !== false,
     // Optional Blog SEO fields
     seoTitle: initialData?.seoTitle || "",
     metaDescription: initialData?.metaDescription || "",
@@ -377,8 +382,82 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
         </>
       )}
 
+      {/* ──────────────── JOBS / HIRING FORM ──────────────── */}
+      {type === "jobs" && (
+        <>
+          <div className="space-y-1">
+            <label className="text-xs text-[#6B7280] uppercase tracking-wider">Position</label>
+            <input
+              name="position"
+              value={formData.position}
+              onChange={handleChange}
+              required
+              className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+              placeholder="e.g. Senior UI/UX Designer"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">Experience (Years)</label>
+              <input
+                name="experience"
+                value={formData.experience}
+                onChange={handleChange}
+                required
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                placeholder="e.g. 2+ Years or Fresher"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs text-[#6B7280] uppercase tracking-wider">Work Mode / Time</label>
+              <select
+                name="workMode"
+                value={formData.workMode}
+                onChange={handleChange}
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+              >
+                <option value="Onsite">Onsite</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs text-[#6B7280] uppercase tracking-wider">Job Description</label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              required
+              rows={4}
+              className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+              placeholder="Describe responsibilities, skills required, and role details..."
+            />
+          </div>
+
+          <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer pt-1">
+            <input
+              type="checkbox"
+              checked={!!formData.isActive}
+              onChange={(e) =>
+                setFormData((prev: any) => ({
+                  ...prev,
+                  isActive: e.target.checked,
+                }))
+              }
+              className="rounded border-zinc-300 bg-[#F8F6FF]"
+            />
+            <span>Active (visible on website)</span>
+          </label>
+        </>
+      )}
+
       {/* ──────────────── ALL OTHER TYPES ──────────────── */}
-      {type !== "testimonials" && (
+      {type !== "testimonials" && type !== "jobs" && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
