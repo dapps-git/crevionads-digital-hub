@@ -57,3 +57,31 @@ export const fetchJobs = async () => {
   if (!response.ok) throw new Error('Failed to fetch jobs');
   return response.json();
 };
+
+export const submitJobApplication = async (payload: {
+  jobId?: string;
+  position: string;
+  workMode?: string;
+  name: string;
+  phone: string;
+  address: string;
+}) => {
+  const response = await fetch(`${API_BASE_URL}/applications`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    keepalive: true,
+  });
+  if (!response.ok) throw new Error('Failed to submit application');
+  return response.json();
+};
+
+export const fetchApplications = async (token: string) => {
+  const response = await fetch(`${API_BASE_URL}/applications`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  if (!response.ok) throw new Error('Failed to fetch applications');
+  return response.json();
+};

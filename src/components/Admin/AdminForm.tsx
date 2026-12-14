@@ -293,7 +293,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 value={formData.name}
                 onChange={handleChange}
                 required
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                 placeholder="e.g. Arjun Menon"
               />
             </div>
@@ -304,7 +304,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 value={formData.role}
                 onChange={handleChange}
                 required
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                 placeholder="e.g. CEO"
               />
             </div>
@@ -318,7 +318,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 value={formData.company}
                 onChange={handleChange}
                 required
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                 placeholder="e.g. NovaTech Solutions"
               />
             </div>
@@ -328,7 +328,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 name="rating"
                 value={formData.rating}
                 onChange={handleChange}
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
               >
                 {[5, 4, 3, 2, 1].map((r) => (
                   <option key={r} value={r}>
@@ -347,7 +347,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
               onChange={handleChange}
               required
               rows={4}
-              className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none resize-none"
+              className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0 resize-none"
               placeholder="What did the client say?"
             />
           </div>
@@ -361,7 +361,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 name="image"
                 value={formData.image}
                 onChange={handleChange}
-                className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                 placeholder="Photo URL or upload..."
               />
               <input
@@ -392,7 +392,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
               value={formData.position}
               onChange={handleChange}
               required
-              className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+              className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
               placeholder="e.g. Senior UI/UX Designer"
             />
           </div>
@@ -405,7 +405,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 value={formData.experience}
                 onChange={handleChange}
                 required
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                 placeholder="e.g. 2+ Years or Fresher"
               />
             </div>
@@ -416,7 +416,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 name="workMode"
                 value={formData.workMode}
                 onChange={handleChange}
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
               >
                 <option value="Onsite">Onsite</option>
                 <option value="Remote">Remote</option>
@@ -434,7 +434,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
               onChange={handleChange}
               required
               rows={4}
-              className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+              className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
               placeholder="Describe responsibilities, skills required, and role details..."
             />
           </div>
@@ -468,7 +468,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 name="title"
                 value={formData.title}
                 onChange={handleChange}
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                 placeholder={type === "works" ? "Enter project name" : "Enter title"}
                 required
               />
@@ -482,7 +482,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
-                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                   required
                 >
                   <option value="">Select Service / Category</option>
@@ -509,7 +509,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                   name="slug"
                   value={formData.slug}
                   onChange={handleChange}
-                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                   placeholder="e-commerce-app"
                   required
                 />
@@ -528,7 +528,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 name="image"
                 value={formData.image}
                 onChange={handleChange}
-                className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                 placeholder="Image URL or click upload..."
               />
               <input
@@ -561,7 +561,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                     name="mobileImage"
                     value={formData.mobileImage || ""}
                     onChange={handleChange}
-                    className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                    className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                     placeholder="Mobile Image URL or upload..."
                   />
                   <input
@@ -587,7 +587,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                     name="laptopImage"
                     value={formData.laptopImage || ""}
                     onChange={handleChange}
-                    className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                    className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                     placeholder="Laptop Image URL or upload..."
                   />
                   <input
@@ -660,7 +660,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 name={type === "works" ? "description" : "desc"}
                 value={type === "works" ? formData.description : formData.desc}
                 onChange={handleChange}
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                 placeholder="Brief overview or description"
               />
             </div>
@@ -673,7 +673,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 name="icon"
                 value={formData.icon}
                 onChange={handleChange}
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
               >
                 <option value="Smartphone">Smartphone</option>
                 <option value="Globe">Globe</option>
@@ -698,7 +698,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 value={type === "blogs" ? formData.content : formData.detailedContent}
                 onChange={handleChange}
                 rows={5}
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none resize-y"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0 resize-y"
                 placeholder="Write your content here (e.g. <h2>Section Heading</h2><p>...</p>)"
               />
             </div>
@@ -711,7 +711,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                 name="link"
                 value={formData.link}
                 onChange={handleChange}
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                 placeholder="https://..."
               />
             </div>
@@ -726,7 +726,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                     name="author"
                     value={formData.author}
                     onChange={handleChange}
-                    className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                    className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                     placeholder="Author name"
                   />
                 </div>
@@ -738,7 +738,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                     name="tags"
                     value={formData.tags}
                     onChange={handleChange}
-                    className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                    className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                     placeholder="seo, marketing, web"
                   />
                 </div>
@@ -786,7 +786,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           name="seoTitle"
                           value={formData.seoTitle}
                           onChange={handleChange}
-                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                           placeholder="Custom SEO title (optional)"
                         />
                       </div>
@@ -799,7 +799,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           name="focusKeyword"
                           value={formData.focusKeyword}
                           onChange={handleChange}
-                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                           placeholder="e.g. web development kerala"
                         />
                       </div>
@@ -815,7 +815,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                         value={formData.metaDescription}
                         onChange={handleChange}
                         rows={2}
-                        className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none resize-none"
+                        className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0 resize-none"
                         placeholder="Short summary for search engines (optional)"
                       />
                     </div>
@@ -829,7 +829,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           name="secondaryKeywords"
                           value={formData.secondaryKeywords}
                           onChange={handleChange}
-                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                           placeholder="ui ux design, seo services"
                         />
                       </div>
@@ -842,7 +842,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           name="imageAlt"
                           value={formData.imageAlt}
                           onChange={handleChange}
-                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                           placeholder="Describe the featured image"
                         />
                       </div>
@@ -857,7 +857,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           name="canonicalUrl"
                           value={formData.canonicalUrl}
                           onChange={handleChange}
-                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                           placeholder={
                             formData.slug
                               ? `https://www.crevionads.com/blog/${formData.slug}`
@@ -875,7 +875,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                             name="ogImage"
                             value={formData.ogImage}
                             onChange={handleChange}
-                            className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:ring-1 focus:ring-brand-primary outline-none"
+                            className="flex-1 bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
                             placeholder="OG image URL or upload..."
                           />
                           <input
@@ -905,7 +905,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           value={formData.internalLinksText}
                           onChange={handleChange}
                           rows={2}
-                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-xs focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-xs focus:outline-none focus:ring-0"
                           placeholder="Web Development Services | /services/web-development"
                         />
                       </div>
@@ -919,7 +919,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                           value={formData.externalLinksText}
                           onChange={handleChange}
                           rows={2}
-                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-xs focus:ring-1 focus:ring-brand-primary outline-none"
+                          className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-xs focus:outline-none focus:ring-0"
                           placeholder="Google Search Central | https://developers.google.com/search"
                         />
                       </div>
