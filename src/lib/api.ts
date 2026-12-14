@@ -51,3 +51,9 @@ export const fetchBlogBySlug = async (slug: string) => {
   if (!response.ok) throw new Error('Failed to fetch blog');
   return response.json();
 };
+
+export const fetchJobs = async () => {
+  const response = await fetch(`${API_BASE_URL}/jobs`);
+  if (!response.ok) throw new Error('Failed to fetch jobs');
+  return response.json();
+};

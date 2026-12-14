@@ -4,11 +4,11 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   LogOut, Plus, Edit, Trash2, Search, X, 
-  FileText, Briefcase, Settings, Menu, MessageSquare
+  FileText, Briefcase, Settings, Menu, MessageSquare, UserPlus
 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { fetchServices, fetchBlogs, fetchWorks, fetchTestimonials, API_BASE_URL } from "@/lib/api";
+import { fetchServices, fetchBlogs, fetchWorks, fetchTestimonials, fetchJobs, API_BASE_URL } from "@/lib/api";
 import AdminForm from "@/components/Admin/AdminForm";
 import crevionLogo from "@/assets/crevion_ads_logo.webp";
 
@@ -26,6 +26,7 @@ const AdminDashboard = () => {
   const { data: blogs } = useQuery({ queryKey: ["blogs"], queryFn: fetchBlogs });
   const { data: works } = useQuery({ queryKey: ["works"], queryFn: fetchWorks });
   const { data: testimonials } = useQuery({ queryKey: ["testimonials"], queryFn: fetchTestimonials });
+  const { data: jobs } = useQuery({ queryKey: ["jobs"], queryFn: fetchJobs });
 
   // Delete Mutation
   const deleteMutation = useMutation({
@@ -67,6 +68,7 @@ const AdminDashboard = () => {
       case "blogs": return blogs;
       case "works": return works;
       case "testimonials": return testimonials;
+      case "jobs": return jobs;
       default: return [];
     }
   };
@@ -76,6 +78,7 @@ const AdminDashboard = () => {
     { id: "blogs", label: "Blogs", icon: FileText, count: blogs?.length || 0 },
     { id: "works", label: "Projects", icon: Briefcase, count: works?.length || 0 },
     { id: "testimonials", label: "Testimonials", icon: MessageSquare, count: testimonials?.length || 0 },
+    { id: "jobs", label: "Hiring", icon: UserPlus, count: jobs?.length || 0 },
   ];
 
   return (
@@ -178,7 +181,7 @@ const AdminDashboard = () => {
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl md:text-3xl font-display font-bold capitalize text-[#111111]">
-              {activeTab === "works" ? "Projects" : activeTab} Management
+              {activeTab === "works" ? "Projects" : activeTab === "jobs" ? "Hiring" : activeTab} Management
             </h1>
             <p className="text-[#6B7280] text-sm mt-1">Manage your website&apos;s dynamic content</p>
           </div>
@@ -197,10 +200,10 @@ const AdminDashboard = () => {
             <thead>
               <tr className="border-b border-zinc-200 bg-[#F8F6FF]">
                 <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  {activeTab === "testimonials" ? "Client Name" : "Title"}
+                  {activeTab === "testimonials" ? "Client Name" : activeTab === "jobs" ? "Position" : "Title"}
                 </th>
                 <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] uppercase tracking-wider">
-                  {activeTab === "testimonials" ? "Company & Role" : "Category"}
+                  {activeTab === "testimonials" ? "Company & Role" : activeTab === "jobs" ? "Mode & Experience" : "Category"}
                 </th>
                 <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] uppercase tracking-wider">Date</th>
                 <th className="px-6 py-4 text-xs font-semibold text-[#6B7280] uppercase tracking-wider text-right">Actions</th>
@@ -219,7 +222,7 @@ const AdminDashboard = () => {
                         </div>
                       )}
                       <span className="font-medium text-sm text-[#111111] line-clamp-1">
-                        {activeTab === "testimonials" ? item.name : item.title}
+                        {activeTab === "testimonials" ? item.name : activeTab === "jobs" ? item.position : item.title}
                       </span>
                     </div>
                   </td>
@@ -227,7 +230,9 @@ const AdminDashboard = () => {
                     <span className="px-2.5 py-1 rounded-md bg-[#F5F2FF] text-[#34236C] font-medium">
                       {activeTab === "testimonials" 
                         ? `${item.company} (${item.role})` 
-                        : (item.slug || item.category || "N/A")}
+                        : activeTab === "jobs"
+                          ? `${item.workMode} • ${item.experience}${item.isActive === false ? " (Closed)" : ""}`
+                          : (item.slug || item.category || "N/A")}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-[#6B7280] text-xs whitespace-nowrap">
