@@ -107,8 +107,25 @@ const socialLinks = [
   },
 ];
 
+const officeLocations = {
+  valanchery: {
+    label: "CrevionAds Office (KPM Arcade, Valanchery)",
+    mapsUrl: "https://www.google.com/maps/place/Crevion+ads/@10.8897471,76.0622695,15z",
+    embedUrl:
+      "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7835.943613249726!2d76.06226949357908!3d10.8897471!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7b78e229683c3%3A0x88e1cb4c8d402fb0!2sCrevion%20ads!5e0!3m2!1sen!2sin!4v1786528575768!5m2!1sen!2sin",
+  },
+  calicut: {
+    label: "CrevionAds Office (Phase 2, 1st Floor, HiLITE Business Park, Calicut)",
+    mapsUrl:
+      "https://www.google.com/maps/search/?api=1&query=HiLITE+Business+Park,+Kozhikode,+Kerala",
+    embedUrl:
+      "https://maps.google.com/maps?q=HiLITE+Business+Park,+Kozhikode,+Kerala&t=&z=16&ie=UTF8&iwloc=&output=embed",
+  },
+} as const;
+
 export const Footer = () => {
-  const [showMap, setShowMap] = useState(false);
+  const [activeLocation, setActiveLocation] = useState<keyof typeof officeLocations | null>(null);
+  const currentLocation = activeLocation ? officeLocations[activeLocation] : null;
 
   return (
     <footer id="contact" className="bg-[#FFD500] text-[#111111] font-sans overflow-hidden">
@@ -271,25 +288,37 @@ export const Footer = () => {
             <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#111111] mb-4">
               Location
             </h3>
-            <div className="space-y-3 text-sm font-medium text-[#111111]/80 leading-relaxed">
+            <div className="space-y-3.5 text-sm font-medium text-[#111111]/80 leading-relaxed">
               <button
                 type="button"
-                onClick={() => setShowMap(true)}
-                className="text-left hover:text-[#34236C] transition-colors block"
+                onClick={() => setActiveLocation("valanchery")}
+                className="flex items-start gap-2 text-left hover:text-[#34236C] transition-colors group"
               >
-                CrevionAds
-                <br />
-                1st Floor, KPM Arcade,
-                <br />
-                Calicut Rd, Valanchery,
-                <br />
-                Kerala 676552
+                <MapPin className="w-4 h-4 text-[#34236C] flex-shrink-0 mt-1 group-hover:scale-110 transition-transform" />
+                <span>
+                  CrevionAds
+                  <br />
+                  1st Floor, KPM Arcade,
+                  <br />
+                  Calicut Rd, Valanchery,
+                  <br />
+                  Kerala 676552
+                </span>
               </button>
-              <p className="text-[#111111]/80">
-                HiLITE Business Park,
-                <br />
-                Calicut, Kerala
-              </p>
+              <button
+                type="button"
+                onClick={() => setActiveLocation("calicut")}
+                className="flex items-start gap-2 text-left hover:text-[#34236C] transition-colors group"
+              >
+                <MapPin className="w-4 h-4 text-[#34236C] flex-shrink-0 mt-1 group-hover:scale-110 transition-transform" />
+                <span>
+                  Phase 2, 1st Floor,
+                  <br />
+                  HiLITE Business Park,
+                  <br />
+                  Calicut, Kerala
+                </span>
+              </button>
             </div>
           </div>
 
@@ -334,17 +363,23 @@ export const Footer = () => {
       </div>
 
       {/* Google Maps Popover Modal */}
-      {showMap && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-          <div className="relative w-full max-w-2xl bg-[#0a0616] border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
-            <div className="flex justify-between items-center px-5 py-4 border-b border-white/5 bg-white/5">
+      {currentLocation && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm"
+          onClick={() => setActiveLocation(null)}
+        >
+          <div
+            className="relative w-full max-w-2xl bg-[#0a0616] border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center px-5 py-4 border-b border-white/5 bg-white/5 gap-3">
               <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
                 <MapPin size={14} className="text-amber-400 flex-shrink-0" />
-                <span>CrevionAds Office (KPM Arcade, Valanchery)</span>
+                <span>{currentLocation.label}</span>
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-shrink-0">
                 <a
-                  href="https://www.google.com/maps/place/Crevion+ads/@10.8897471,76.0622695,15z"
+                  href={currentLocation.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-amber-400 hover:text-amber-300 transition-colors text-xs font-bold uppercase tracking-wider border border-amber-400/20 rounded-md px-2.5 py-1 bg-amber-400/10"
@@ -353,7 +388,7 @@ export const Footer = () => {
                 </a>
                 <button
                   type="button"
-                  onClick={() => setShowMap(false)}
+                  onClick={() => setActiveLocation(null)}
                   className="text-zinc-400 hover:text-white transition-colors text-xs font-bold uppercase tracking-wider border border-white/10 rounded-md px-2.5 py-1 bg-white/5"
                 >
                   Close
@@ -362,12 +397,13 @@ export const Footer = () => {
             </div>
             <div className="aspect-[16/10] w-full">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7835.943613249726!2d76.06226949357908!3d10.8897471!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7b78e229683c3%3A0x88e1cb4c8d402fb0!2sCrevion%20ads!5e0!3m2!1sen!2sin!4v1786528575768!5m2!1sen!2sin"
+                key={activeLocation}
+                src={currentLocation.embedUrl}
                 className="w-full h-full border-0"
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
-                title="Crevion Ads Office Map"
+                title={currentLocation.label}
               />
             </div>
           </div>
