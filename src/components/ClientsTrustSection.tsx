@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import React from "react";
 
 const logoModules = import.meta.glob("../clients/*.{webp,png,PNG,jpg,jpeg,svg}", {
   eager: true,
@@ -44,10 +43,6 @@ const logos = Object.entries(logoModules)
   });
 
 export const ClientsTrustSection = () => {
-  const [showAll, setShowAll] = useState(false);
-  const initialCount = 18;
-  const visibleLogos = showAll ? logos : logos.slice(0, initialCount);
-
   return (
     <section className="py-12 md:py-16 bg-white border-b border-zinc-100 font-sans">
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
@@ -55,19 +50,19 @@ export const ClientsTrustSection = () => {
           Trusted by brands worldwide:
         </p>
 
-        <div className="grid grid-cols-3 lg:grid-cols-6 border-t border-l border-zinc-200 max-w-5xl mx-auto">
-          {visibleLogos.map((logo) => {
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-6 w-full">
+          {logos.map((logo) => {
             const lowerName = logo.filename.toLowerCase();
-            const isAquaPool = lowerName.includes("aquapool");
             const isWesternBakery = lowerName.includes("western");
             const isExtraLargePadded =
               lowerName.includes("connect-and-go") ||
               lowerName.includes("mistora") ||
               lowerName.includes("bmr-restaurant") ||
-              lowerName.includes("service-guardians");
-            const isLarge =
               lowerName.includes("arcix-pharma") ||
+              lowerName.includes("aquapool") ||
               lowerName.includes("orange-child-development") ||
+              lowerName.includes("tabir");
+            const isLarge =
               lowerName.includes("srflames") ||
               lowerName.includes("mgm-group") ||
               lowerName.includes("04-midway-mandi");
@@ -76,19 +71,17 @@ export const ClientsTrustSection = () => {
               .replace(/[-_]/g, " ");
 
             const sizeClass = isExtraLargePadded
-              ? "max-h-20 sm:max-h-24 scale-125"
-              : isAquaPool
-                ? "max-h-16 sm:max-h-20 scale-125"
-                : isLarge
-                  ? "max-h-14 sm:max-h-16 scale-125"
-                  : isWesternBakery
-                    ? "max-h-14 sm:max-h-16 scale-110"
-                    : "max-h-10 sm:max-h-12";
+              ? "max-h-20 sm:max-h-24 scale-[1.35]"
+              : isLarge
+                ? "max-h-14 sm:max-h-16 scale-125"
+                : isWesternBakery
+                  ? "max-h-14 sm:max-h-16 scale-110"
+                  : "max-h-10 sm:max-h-12";
 
             return (
               <div
                 key={logo.filename}
-                className="border-r border-b border-zinc-200 h-24 sm:h-28 flex items-center justify-center p-4 sm:p-6 bg-white hover:bg-[#F8F5FF] transition-colors duration-200 overflow-hidden"
+                className="h-24 sm:h-28 flex items-center justify-center p-3 sm:p-4 rounded-xl bg-white hover:bg-[#F8F5FF] transition-colors duration-200 overflow-hidden"
               >
                 <img
                   src={logo.url}
@@ -103,23 +96,6 @@ export const ClientsTrustSection = () => {
             );
           })}
         </div>
-
-        {logos.length > initialCount && (
-          <div className="mt-8 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setShowAll((prev) => !prev)}
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#34236C] hover:text-[#6A00FF] transition-colors duration-200 group"
-            >
-              <span>{showAll ? "Show fewer brands" : `View all ${logos.length} brands`}</span>
-              <ArrowRight
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  showAll ? "-rotate-90" : "group-hover:translate-x-1"
-                }`}
-              />
-            </button>
-          </div>
-        )}
       </div>
     </section>
   );
