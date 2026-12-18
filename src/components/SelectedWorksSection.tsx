@@ -8,11 +8,12 @@ export interface ShowcaseWork {
 }
 
 const showcaseWorks: ShowcaseWork[] = [
-  { id: "food-menu", name: "Digital Food Menu App", image: "/works/food-menu.webp" },
-  { id: "milemakers", name: "MileMakers Travel", image: "/works/milemakers.webp" },
-  { id: "jack-rider-mobile", name: "Jack Rider Mobile Experience", image: "/works/jack-rider-mobile.webp" },
-  { id: "jack-rider-web", name: "Jack Rider Tours Website", image: "/works/jack-rider-web.webp" },
-  { id: "sunbird-power", name: "Sunbird Power Solutions", image: "/works/sunbird-power.webp" },
+  { id: "sercher", name: "Sercher E-commerce Website", image: "/works/sercher-web.jpg" },
+  { id: "logos-book", name: "Logos Book Custom E-commerce Website", image: "/works/logos-book-web.jpg" },
+  { id: "midway-mandi", name: "Midway Mandi Website", image: "/works/midway-mandi-web.jpg" },
+  { id: "milemakers", name: "MileMakers Travel Website", image: "/works/milemakers-web.jpg" },
+  { id: "nicetoolsa", name: "NiceToolsA Industrial Website", image: "/works/nicetoolsa-web.jpg" },
+  { id: "jack-rider", name: "Jack Rider Travel Website", image: "/works/jack-rider-showcase.jpg" },
 ];
 
 export const SelectedWorksSection = () => {
