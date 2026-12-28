@@ -9,7 +9,11 @@ import {
   List,
   Quote,
   Table,
+  Table2,
+  Square,
   FileEdit,
+  Eye,
+  Pilcrow,
 } from "lucide-react";
 import { BlogTableEditor } from "@/components/Admin/BlogTableEditor";
 
@@ -19,7 +23,7 @@ interface BlogRichEditorProps {
 }
 
 export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
-  const [editorMode, setEditorMode] = useState<"editor" | "table">("editor");
+  const [editorMode, setEditorMode] = useState<"editor" | "table" | "preview">("editor");
   const editorRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const savedRangeRef = useRef<Range | null>(null);
@@ -67,6 +71,182 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
     });
   };
 
+  const sanitizePastedHtml = (html: string): string => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+    const allowedTags = new Set([
+      "H1", "H2", "H3", "H4", "P", "BR", "STRONG", "B", "EM", "I", "U",
+      "UL", "OL", "LI", "BLOCKQUOTE", "A", "IMG",
+      "TABLE", "THEAD", "TBODY", "TR", "TH", "TD",
+    ]);
+
+    const cleanNode = (node: Node): Node | null => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        return document.createTextNode(node.textContent || "");
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return null;
+
+      const el = node as HTMLElement;
+      const tag = el.tagName.toUpperCase();
+
+      if (tag === "SCRIPT" || tag === "STYLE") return null;
+
+      if (tag === "DIV" && el.classList.contains("blog-box")) {
+        const box = document.createElement("div");
+        box.className = "blog-box rounded-xl border border-[#34236C]/20 bg-[#F8F6FF] p-4 my-4";
+        el.childNodes.forEach((child) => {
+          const cleaned = cleanNode(child);
+          if (cleaned) box.appendChild(cleaned);
+        });
+        return box;
+      }
+
+      // Unwrap non-semantic containers (div, span, section, article, etc.)
+      if (!allowedTags.has(tag)) {
+        const frag = document.createDocumentFragment();
+        el.childNodes.forEach((child) => {
+          const cleaned = cleanNode(child);
+          if (cleaned) frag.appendChild(cleaned);
+        });
+        if (tag === "DIV" && frag.childNodes.length > 0) {
+          const p = document.createElement("p");
+          p.appendChild(frag);
+          return p;
+        }
+        return frag;
+      }
+
+      const out = document.createElement(tag === "H1" ? "h2" : tag.toLowerCase());
+      if (tag === "A") {
+        const href = el.getAttribute("href");
+        if (href) {
+          out.setAttribute("href", href);
+          out.setAttribute("target", "_blank");
+          out.setAttribute("rel", "noopener noreferrer");
+        }
+      } else if (tag === "IMG") {
+        const src = el.getAttribute("src");
+        if (src) out.setAttribute("src", src);
+        out.setAttribute("alt", el.getAttribute("alt") || "Blog image");
+      } else if (tag === "TH" || tag === "TD") {
+        const colspan = el.getAttribute("colspan");
+        const rowspan = el.getAttribute("rowspan");
+        if (colspan) out.setAttribute("colspan", colspan);
+        if (rowspan) out.setAttribute("rowspan", rowspan);
+      }
+
+      el.childNodes.forEach((child) => {
+        const cleaned = cleanNode(child);
+        if (cleaned) out.appendChild(cleaned);
+      });
+      return out;
+    };
+
+    const container = document.createElement("div");
+    doc.body.childNodes.forEach((child) => {
+      const cleaned = cleanNode(child);
+      if (cleaned) container.appendChild(cleaned);
+    });
+    return container.innerHTML;
+  };
+
+  const markdownTextToHtml = (text: string): string => {
+    const lines = text.split("\n");
+    const out: string[] = [];
+    let i = 0;
+
+    const inline = (s: string) =>
+      s
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+
+    while (i < lines.length) {
+      const line = lines[i].trim();
+      if (!line) {
+        i++;
+        continue;
+      }
+
+      // Markdown table: | a | b |
+      if (line.startsWith("|") && line.endsWith("|")) {
+        const tableLines: string[] = [];
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          tableLines.push(lines[i].trim());
+          i++;
+        }
+        const rows = tableLines
+          .filter((l) => !/^\|[\s:-]+\|$/.test(l.replace(/\|/g, "|").replace(/[^|\s:-]/g, "x").replace(/x+/g, "x")) && !/^\|(\s*:?-+:?\s*\|)+$/.test(l))
+          .map((l) =>
+            l
+              .slice(1, -1)
+              .split("|")
+              .map((c) => c.trim())
+          );
+        if (rows.length > 0) {
+          const [head, ...body] = rows;
+          const thead = `<thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead>`;
+          const tbody = body.length
+            ? `<tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody>`
+            : "";
+          out.push(`<table>${thead}${tbody}</table>`);
+        }
+        continue;
+      }
+
+      if (/^#{1,2}\s+/.test(line)) {
+        out.push(`<h2>${inline(line.replace(/^#{1,2}\s+/, ""))}</h2>`);
+      } else if (/^###\s+/.test(line)) {
+        out.push(`<h3>${inline(line.replace(/^###\s+/, ""))}</h3>`);
+      } else if (/^[-•*]\s+/.test(line)) {
+        const items: string[] = [];
+        while (i < lines.length && /^[-•*]\s+/.test(lines[i].trim())) {
+          items.push(`<li>${inline(lines[i].trim().replace(/^[-•*]\s+/, ""))}</li>`);
+          i++;
+        }
+        out.push(`<ul>${items.join("")}</ul>`);
+        continue;
+      } else {
+        out.push(`<p>${inline(line)}</p>`);
+      }
+      i++;
+    }
+
+    return out.join("");
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const html = e.clipboardData.getData("text/html");
+    if (html) {
+      e.preventDefault();
+      const cleaned = sanitizePastedHtml(html);
+      runCommand("insertHTML", cleaned);
+      return;
+    }
+    const plain = e.clipboardData.getData("text/plain");
+    if (plain && (/(^|\n)\|.*\|/.test(plain) || /(^|\n)#{1,3}\s/.test(plain) || /\*\*[^*]+\*\*/.test(plain))) {
+      e.preventDefault();
+      runCommand("insertHTML", markdownTextToHtml(plain));
+    }
+  };
+
+  const handleInsertTable = () => {
+    runCommand(
+      "insertHTML",
+      `<table><thead><tr><th>Column 1</th><th>Column 2</th></tr></thead><tbody><tr><td>Row 1</td><td>Details</td></tr><tr><td>Row 2</td><td>Details</td></tr></tbody></table><p></p>`
+    );
+  };
+
+  const handleInsertBox = () => {
+    const sel = window.getSelection()?.toString().trim();
+    const content = sel || "Highlighted note or summary...";
+    runCommand(
+      "insertHTML",
+      `<div class="blog-box rounded-xl border border-[#34236C]/20 bg-[#F8F6FF] p-4 my-4"><p>${content}</p></div><p></p>`
+    );
+  };
+
   const handleLink = () => {
     saveSelection();
     const url = window.prompt("Enter link URL (e.g. https://example.com):");
@@ -110,13 +290,20 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
   const toolbarButtons = [
     { label: "Bold", icon: Bold, onClick: () => runCommand("bold") },
     { label: "Italic", icon: Italic, onClick: () => runCommand("italic") },
+    { label: "Normal", icon: Pilcrow, onClick: () => runCommand("formatBlock", "<p>") },
     { label: "H2", icon: Heading2, onClick: () => runCommand("formatBlock", "<h2>") },
     { label: "H3", icon: Heading3, onClick: () => runCommand("formatBlock", "<h3>") },
     { label: "Link", icon: Link2, onClick: handleLink },
     { label: "Image", icon: ImageIcon, onClick: handleImage },
     { label: "List", icon: List, onClick: () => runCommand("insertUnorderedList") },
     { label: "Quote", icon: Quote, onClick: () => runCommand("formatBlock", "<blockquote>") },
+    { label: "Box", icon: Square, onClick: handleInsertBox },
+    { label: "Table", icon: Table2, onClick: handleInsertTable },
   ];
+
+  const plainText = (value || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const wordCount = plainText ? plainText.split(" ").length : 0;
+  const readMinutes = Math.max(1, Math.ceil(wordCount / 200));
 
   return (
     <div className="space-y-2.5">
@@ -149,11 +336,28 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
             <Table className="w-3.5 h-3.5" />
             Table View
           </button>
+          <button
+            type="button"
+            onClick={() => setEditorMode("preview")}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors ${
+              editorMode === "preview"
+                ? "bg-[#34236C] text-white"
+                : "text-[#6B7280] hover:text-[#111111]"
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Preview
+          </button>
         </div>
       </div>
 
       {editorMode === "table" ? (
         <BlogTableEditor value={value} onChange={onChange} />
+      ) : editorMode === "preview" ? (
+        <div
+          className="border border-zinc-200 rounded-xl bg-white p-5 max-h-[420px] overflow-y-auto prose prose-zinc max-w-none text-sm text-[#374151] leading-relaxed prose-h2:font-display prose-h2:text-[#111111] prose-h2:mt-6 prose-h2:mb-2 prose-h3:font-display prose-h3:text-[#111111] prose-h3:mt-4 prose-h3:mb-2 prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 prose-table:w-full prose-table:border-collapse prose-th:border prose-th:border-zinc-200 prose-th:bg-[#F5F2FF] prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:text-xs prose-th:font-bold prose-td:border prose-td:border-zinc-200 prose-td:px-3 prose-td:py-2 prose-td:text-xs [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-4 [&_.blog-box]:my-4 prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain"
+          dangerouslySetInnerHTML={{ __html: value || "<p>Nothing to preview yet.</p>" }}
+        />
       ) : (
         <div className="border border-zinc-200 rounded-xl overflow-hidden bg-white">
           <input
@@ -163,7 +367,7 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
             onChange={handleImageFileChange}
             className="hidden"
           />
-          <div className="flex flex-wrap items-center gap-1 px-3 py-2 bg-[#F8F6FF] border-b border-zinc-200">
+          <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 px-3 py-2 bg-[#F8F6FF] border-b border-zinc-200">
             {toolbarButtons.map((btn) => (
               <button
                 key={btn.label}
@@ -183,11 +387,19 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
             contentEditable
             suppressContentEditableWarning
             onInput={(e) => onChange((e.currentTarget as HTMLDivElement).innerHTML)}
+            onPaste={handlePaste}
             onKeyUp={saveSelection}
             onMouseUp={saveSelection}
             data-placeholder="Write your blog content here... Use headings, paragraphs, images, bullet points, and quotations."
-            className="min-h-[260px] max-h-[420px] overflow-y-auto px-4 py-3 text-sm text-[#111111] leading-relaxed focus:outline-none prose prose-zinc max-w-none prose-h2:font-display prose-h2:text-xl prose-h2:font-semibold prose-h3:font-display prose-h3:text-lg prose-h3:font-semibold prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain empty:before:content-[attr(data-placeholder)] empty:before:text-[#9CA3AF]"
+            className="min-h-[260px] max-h-[420px] overflow-y-auto px-4 py-3 text-sm text-[#111111] leading-relaxed focus:outline-none prose prose-zinc max-w-none prose-h2:font-display prose-h2:text-xl prose-h2:font-semibold prose-h3:font-display prose-h3:text-lg prose-h3:font-semibold prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 prose-table:w-full prose-table:border-collapse prose-th:border prose-th:border-zinc-200 prose-th:bg-[#F5F2FF] prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:text-xs prose-th:font-bold prose-td:border prose-td:border-zinc-200 prose-td:px-3 prose-td:py-2 prose-td:text-xs [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-4 [&_.blog-box]:my-4 prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain empty:before:content-[attr(data-placeholder)] empty:before:text-[#9CA3AF]"
           />
+
+          <div className="flex items-center justify-between px-4 py-2 bg-[#F8F6FF] border-t border-zinc-200 text-[11px] text-[#6B7280]">
+            <span>Tip: Paste directly from ChatGPT, Docs, or Notion to keep headings, lists, and tables.</span>
+            <span className="font-medium text-[#34236C] whitespace-nowrap">
+              {wordCount} words · ~{readMinutes} min read
+            </span>
+          </div>
         </div>
       )}
     </div>
