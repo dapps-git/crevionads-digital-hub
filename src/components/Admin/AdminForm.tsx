@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Loader2, ChevronDown, ChevronUp, CheckCircle2, Circle, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { API_BASE_URL, fetchBlogs, fetchServices } from "@/lib/api";
+import { BlogFormSection } from "@/components/Admin/BlogFormSection";
 
 interface AdminFormProps {
   type: string;
@@ -106,6 +107,12 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
     experience: initialData?.experience || "",
     workMode: initialData?.workMode || "Onsite",
     isActive: initialData?.isActive !== false,
+    // Blog Publishing & Excerpt fields
+    excerpt: initialData?.excerpt || "",
+    status: initialData?.status || "Published",
+    publishDate: initialData?.publishDate || "",
+    showOnHomepage: initialData?.showOnHomepage !== false,
+    isFeatured: !!initialData?.isFeatured,
     // Optional Blog SEO fields
     seoTitle: initialData?.seoTitle || "",
     metaDescription: initialData?.metaDescription || "",
@@ -172,6 +179,64 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
       ...prev,
       mockups: (prev.mockups || []).filter((_: string, idx: number) => idx !== index),
     }));
+  };
+
+  const submitBlogWithStatus = async (targetStatus: "Draft" | "Published") => {
+    if (!formData.title?.trim() || !formData.slug?.trim() || !formData.content?.trim()) {
+      toast.error("Please fill in Blog Title, URL Slug, and Blog Content.");
+      return;
+    }
+    setIsLoading(true);
+    const payload: any = { ...formData, status: targetStatus };
+    if (typeof payload.tags === "string") {
+      payload.tags = payload.tags
+        .split(",")
+        .map((t: string) => t.trim())
+        .filter(Boolean);
+    }
+    if (typeof payload.secondaryKeywords === "string") {
+      payload.secondaryKeywords = payload.secondaryKeywords
+        .split(",")
+        .map((k: string) => k.trim())
+        .filter(Boolean);
+    }
+    payload.internalLinks = parseTextToLinks(payload.internalLinksText || "");
+    payload.externalLinks = parseTextToLinks(payload.externalLinksText || "");
+    delete payload.internalLinksText;
+    delete payload.externalLinksText;
+
+    try {
+      const url = isEditing
+        ? `${API_BASE_URL}/blogs/${initialData._id}`
+        : `${API_BASE_URL}/blogs`;
+      const method = isEditing ? "PUT" : "POST";
+
+      const response = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.ok) {
+        toast.success(
+          targetStatus === "Draft"
+            ? "Blog saved as draft!"
+            : `Blog ${isEditing ? "updated" : "published"} successfully!`
+        );
+        onSuccess();
+        onClose();
+      } else {
+        const data = await response.json();
+        toast.error(data.message || "Failed to save blog");
+      }
+    } catch {
+      toast.error("Error connecting to server");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -456,8 +521,23 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
         </>
       )}
 
+      {/* ──────────────── BLOGS 5-SECTION FORM ──────────────── */}
+      {type === "blogs" && (
+        <BlogFormSection
+          formData={formData}
+          setFormData={setFormData}
+          handleChange={handleChange}
+          handleImageUpload={handleImageUpload}
+          allBlogs={allBlogs || []}
+          isEditing={isEditing}
+          isLoading={isLoading}
+          onClose={onClose}
+          onSubmitWithStatus={submitBlogWithStatus}
+        />
+      )}
+
       {/* ──────────────── ALL OTHER TYPES ──────────────── */}
-      {type !== "testimonials" && type !== "jobs" && (
+      {type !== "testimonials" && type !== "jobs" && type !== "blogs" && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -688,14 +768,21 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
             </div>
           )}
 
-          {(type === "blogs" || type === "services") && (
+          {type === "blogs" && (
+            <BlogTableEditor
+              value={formData.content || ""}
+              onChange={(html) => setFormData((prev: any) => ({ ...prev, content: html }))}
+            />
+          )}
+
+          {type === "services" && (
             <div className="space-y-1">
               <label className="text-xs text-[#6B7280] uppercase tracking-wider">
-                {type === "blogs" ? "Blog Content (supports H1, H2, H3 HTML tags)" : "Detailed Content"}
+                Detailed Content
               </label>
               <textarea
-                name={type === "blogs" ? "content" : "detailedContent"}
-                value={type === "blogs" ? formData.content : formData.detailedContent}
+                name="detailedContent"
+                value={formData.detailedContent}
                 onChange={handleChange}
                 rows={5}
                 className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0 resize-y"
@@ -990,28 +1077,30 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
         </>
       )}
 
-      <div className="flex flex-col sm:flex-row gap-4 pt-4">
-        <button
-          type="button"
-          onClick={onClose}
-          className="order-2 sm:order-1 flex-1 px-4 py-3 rounded-xl border border-zinc-200 text-[#6B7280] hover:bg-zinc-100 transition-colors text-sm font-medium"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="order-1 sm:order-2 flex-1 btn-primary py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
-        >
-          {isLoading ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : isEditing ? (
-            `Update ${type.slice(0, -1)}`
-          ) : (
-            `Create ${type.slice(0, -1)}`
-          )}
-        </button>
-      </div>
+      {type !== "blogs" && (
+        <div className="flex flex-col sm:flex-row gap-4 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="order-2 sm:order-1 flex-1 px-4 py-3 rounded-xl border border-zinc-200 text-[#6B7280] hover:bg-zinc-100 transition-colors text-sm font-medium"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="order-1 sm:order-2 flex-1 btn-primary py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+          >
+            {isLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : isEditing ? (
+              `Update ${type.slice(0, -1)}`
+            ) : (
+              `Create ${type.slice(0, -1)}`
+            )}
+          </button>
+        </div>
+      )}
     </form>
   );
 };
