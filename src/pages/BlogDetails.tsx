@@ -178,7 +178,7 @@ const BlogDetails = () => {
                 prose-h3:font-display prose-h3:text-[#111111] prose-h3:font-medium
                 prose-strong:text-[#111111] prose-strong:font-semibold
                 prose-a:text-[#34236C] prose-a:no-underline hover:prose-a:underline
-                prose-img:rounded-xl prose-img:shadow-sm"
+                prose-img:rounded-xl prose-img:shadow-sm prose-img:max-w-md prose-img:w-full prose-img:max-h-[360px] prose-img:object-contain"
                 dangerouslySetInnerHTML={{
                   __html: /<(h[1-4]|p|ul|ol|blockquote)\b/i.test(blog.content || "")
                     ? (blog.content || "").replace(/\n\n+/g, "<br /><br />")
