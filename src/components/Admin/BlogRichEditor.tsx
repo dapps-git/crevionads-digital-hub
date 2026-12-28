@@ -24,6 +24,8 @@ interface BlogRichEditorProps {
 
 export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
   const [editorMode, setEditorMode] = useState<"editor" | "table" | "preview">("editor");
+  const [showTablePicker, setShowTablePicker] = useState(false);
+  const [tableDims, setTableDims] = useState({ rows: 3, cols: 2 });
   const editorRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const savedRangeRef = useRef<Range | null>(null);
@@ -232,10 +234,31 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
   };
 
   const handleInsertTable = () => {
+    saveSelection();
+    setShowTablePicker((prev) => !prev);
+  };
+
+  const confirmInsertTable = () => {
+    const numCols = Math.max(1, Math.min(10, Number(tableDims.cols) || 2));
+    const numRows = Math.max(1, Math.min(30, Number(tableDims.rows) || 3));
+
+    const headerCells = Array.from({ length: numCols })
+      .map((_, c) => `<th>Column ${c + 1}</th>`)
+      .join("");
+    const bodyRows = Array.from({ length: Math.max(1, numRows - 1) })
+      .map(
+        (_, r) =>
+          `<tr>${Array.from({ length: numCols })
+            .map((__, c) => `<td>${c === 0 ? `Row ${r + 1}` : ""}</td>`)
+            .join("")}</tr>`
+      )
+      .join("");
+
     runCommand(
       "insertHTML",
-      `<table><thead><tr><th>Column 1</th><th>Column 2</th></tr></thead><tbody><tr><td>Row 1</td><td>Details</td></tr><tr><td>Row 2</td><td>Details</td></tr></tbody></table><p></p>`
+      `<table><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table><p></p>`
     );
+    setShowTablePicker(false);
   };
 
   const handleInsertBox = () => {
@@ -355,7 +378,7 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
         <BlogTableEditor value={value} onChange={onChange} />
       ) : editorMode === "preview" ? (
         <div
-          className="border border-zinc-200 rounded-xl bg-white p-5 max-h-[420px] overflow-y-auto prose prose-zinc max-w-none text-sm text-[#374151] leading-relaxed prose-h2:font-display prose-h2:text-[#111111] prose-h2:mt-6 prose-h2:mb-2 prose-h3:font-display prose-h3:text-[#111111] prose-h3:mt-4 prose-h3:mb-2 prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 prose-table:w-full prose-table:border-collapse prose-th:border prose-th:border-zinc-200 prose-th:bg-[#F5F2FF] prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:text-xs prose-th:font-bold prose-td:border prose-td:border-zinc-200 prose-td:px-3 prose-td:py-2 prose-td:text-xs [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-4 [&_.blog-box]:my-4 prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain"
+          className="border border-zinc-200 rounded-xl bg-white p-5 max-h-[420px] overflow-y-auto prose prose-zinc max-w-none text-sm text-[#374151] leading-relaxed prose-h2:font-display prose-h2:text-[#111111] prose-h2:mt-6 prose-h2:mb-2 prose-h3:font-display prose-h3:text-[#111111] prose-h3:mt-4 prose-h3:mb-2 prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_th]:border [&_th]:border-zinc-300 [&_th]:bg-[#F5F2FF] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:text-xs [&_th]:font-bold [&_td]:border [&_td]:border-zinc-300 [&_td]:px-3 [&_td]:py-2 [&_td]:text-xs [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-4 [&_.blog-box]:my-4 prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain"
           dangerouslySetInnerHTML={{ __html: value || "<p>Nothing to preview yet.</p>" }}
         />
       ) : (
@@ -382,6 +405,53 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
             ))}
           </div>
 
+          {showTablePicker && (
+            <div className="flex flex-wrap items-center gap-3 px-3 py-2 bg-[#F2E8FF]/60 border-b border-zinc-200 text-xs">
+              <span className="font-semibold text-[#34236C]">Insert Table:</span>
+              <label className="inline-flex items-center gap-1.5 text-[#374151]">
+                <span>Columns</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={tableDims.cols}
+                  onChange={(e) =>
+                    setTableDims((prev) => ({ ...prev, cols: Number(e.target.value) }))
+                  }
+                  className="w-14 bg-white border border-zinc-200 rounded-md px-2 py-1 text-xs focus:outline-none"
+                />
+              </label>
+              <label className="inline-flex items-center gap-1.5 text-[#374151]">
+                <span>Rows</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={tableDims.rows}
+                  onChange={(e) =>
+                    setTableDims((prev) => ({ ...prev, rows: Number(e.target.value) }))
+                  }
+                  className="w-14 bg-white border border-zinc-200 rounded-md px-2 py-1 text-xs focus:outline-none"
+                />
+              </label>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={confirmInsertTable}
+                className="px-3 py-1 rounded-md bg-[#34236C] hover:bg-[#6A00FF] text-white font-semibold transition-colors"
+              >
+                Insert
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowTablePicker(false)}
+                className="px-2 py-1 rounded-md text-[#6B7280] hover:text-[#111111]"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
           <div
             ref={editorRef}
             contentEditable
@@ -391,7 +461,7 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
             onKeyUp={saveSelection}
             onMouseUp={saveSelection}
             data-placeholder="Write your blog content here... Use headings, paragraphs, images, bullet points, and quotations."
-            className="min-h-[260px] max-h-[420px] overflow-y-auto px-4 py-3 text-sm text-[#111111] leading-relaxed focus:outline-none prose prose-zinc max-w-none prose-h2:font-display prose-h2:text-xl prose-h2:font-semibold prose-h3:font-display prose-h3:text-lg prose-h3:font-semibold prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 prose-table:w-full prose-table:border-collapse prose-th:border prose-th:border-zinc-200 prose-th:bg-[#F5F2FF] prose-th:px-3 prose-th:py-2 prose-th:text-left prose-th:text-xs prose-th:font-bold prose-td:border prose-td:border-zinc-200 prose-td:px-3 prose-td:py-2 prose-td:text-xs [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-4 [&_.blog-box]:my-4 prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain empty:before:content-[attr(data-placeholder)] empty:before:text-[#9CA3AF]"
+            className="min-h-[260px] max-h-[420px] overflow-y-auto px-4 py-3 text-sm text-[#111111] leading-relaxed focus:outline-none prose prose-zinc max-w-none prose-h2:font-display prose-h2:text-xl prose-h2:font-semibold prose-h3:font-display prose-h3:text-lg prose-h3:font-semibold prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_th]:border [&_th]:border-zinc-300 [&_th]:bg-[#F5F2FF] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:text-xs [&_th]:font-bold [&_td]:border [&_td]:border-zinc-300 [&_td]:px-3 [&_td]:py-2 [&_td]:text-xs [&_td]:min-w-[80px] [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-4 [&_.blog-box]:my-4 prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain empty:before:content-[attr(data-placeholder)] empty:before:text-[#9CA3AF]"
           />
 
           <div className="flex items-center justify-between px-4 py-2 bg-[#F8F6FF] border-t border-zinc-200 text-[11px] text-[#6B7280]">
