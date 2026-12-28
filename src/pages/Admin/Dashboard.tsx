@@ -261,13 +261,26 @@ const AdminDashboard = () => {
                         <div className="text-[#6B7280] line-clamp-2 max-w-xs">{item.address}</div>
                       </div>
                     ) : (
-                      <span className="px-2.5 py-1 rounded-md bg-[#F5F2FF] text-[#34236C] font-medium">
-                        {activeTab === "testimonials" 
-                          ? `${item.company} (${item.role})` 
-                          : activeTab === "jobs"
-                            ? `${item.workMode} • ${item.experience}${item.isActive === false ? " (Closed)" : ""}`
-                            : (item.slug || item.category || "N/A")}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2.5 py-1 rounded-md bg-[#F5F2FF] text-[#34236C] font-medium">
+                          {activeTab === "testimonials" 
+                            ? `${item.company} (${item.role})` 
+                            : activeTab === "jobs"
+                              ? `${item.workMode} • ${item.experience}${item.isActive === false ? " (Closed)" : ""}`
+                              : (item.slug || item.category || "N/A")}
+                        </span>
+                        {activeTab === "blogs" && (
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                              item.status === "Draft"
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-emerald-100 text-emerald-800"
+                            }`}
+                          >
+                            {item.status === "Draft" ? "Draft" : "Published"}
+                          </span>
+                        )}
+                      </div>
                     )}
                   </td>
                   <td className="px-6 py-4 text-[#6B7280] text-xs whitespace-nowrap">

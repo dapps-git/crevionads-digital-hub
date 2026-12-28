@@ -182,12 +182,30 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
   };
 
   const submitBlogWithStatus = async (targetStatus: "Draft" | "Published") => {
-    if (!formData.title?.trim() || !formData.slug?.trim() || !formData.content?.trim()) {
-      toast.error("Please fill in Blog Title, URL Slug, and Blog Content.");
+    if (!formData.title?.trim()) {
+      toast.error("Please enter a Blog Title.");
       return;
     }
+
+    const generatedSlug =
+      formData.slug?.trim() ||
+      formData.title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)+/g, "");
+
+    if (targetStatus === "Published" && (!generatedSlug || !formData.content?.trim())) {
+      toast.error("Please fill in Blog Title, URL Slug, and Blog Content before publishing.");
+      return;
+    }
+
     setIsLoading(true);
-    const payload: any = { ...formData, status: targetStatus };
+    const payload: any = {
+      ...formData,
+      slug: generatedSlug,
+      content: formData.content?.trim() || "<p>Draft</p>",
+      status: targetStatus,
+    };
     if (typeof payload.tags === "string") {
       payload.tags = payload.tags
         .split(",")

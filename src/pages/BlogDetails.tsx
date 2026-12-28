@@ -191,9 +191,9 @@ const BlogDetails = () => {
                 prose-p:my-3
                 prose-strong:text-[#111111] prose-strong:font-semibold
                 prose-ul:list-disc prose-ul:pl-6 prose-ol:list-decimal prose-ol:pl-6 prose-li:my-1
-                prose-table:w-full prose-table:border-collapse prose-table:my-6
-                prose-th:border prose-th:border-zinc-200 prose-th:bg-[#F5F2FF] prose-th:px-4 prose-th:py-2.5 prose-th:text-left prose-th:text-xs prose-th:font-bold prose-th:uppercase prose-th:text-[#34236C]
-                prose-td:border prose-td:border-zinc-200 prose-td:px-4 prose-td:py-2.5 prose-td:text-sm
+                [&_table]:w-full [&_table]:border-collapse [&_table]:my-6
+                [&_th]:border [&_th]:border-zinc-300 [&_th]:bg-[#F5F2FF] [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-left [&_th]:text-xs [&_th]:font-bold [&_th]:uppercase [&_th]:text-[#34236C]
+                [&_td]:border [&_td]:border-zinc-300 [&_td]:px-4 [&_td]:py-2.5 [&_td]:text-sm
                 prose-a:text-[#34236C] prose-a:no-underline hover:prose-a:underline
                 [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-5 [&_.blog-box]:my-5
                 prose-img:rounded-xl prose-img:shadow-sm prose-img:max-w-md prose-img:w-full prose-img:max-h-[360px] prose-img:object-contain"
