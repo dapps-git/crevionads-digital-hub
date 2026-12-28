@@ -138,9 +138,21 @@ const BlogDetails = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
+              {blog.category && (
+                <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#F2E8FF] text-[#34236C] mb-3">
+                  {blog.category}
+                </span>
+              )}
+
               <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-medium text-[#111111] mb-4 leading-[1.18] tracking-[-0.03em]">
                 {blog.title}
               </h1>
+
+              {blog.excerpt && (
+                <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed mb-5">
+                  {blog.excerpt}
+                </p>
+              )}
 
               <div className="flex flex-wrap items-center gap-3 text-xs text-[#6B7280] mb-6">
                 <span className="flex items-center gap-1.5">
@@ -174,13 +186,19 @@ const BlogDetails = () => {
 
               <div
                 className="prose prose-zinc max-w-none text-[#374151] leading-relaxed text-base sm:text-[17px] whitespace-pre-line
-                prose-h2:font-display prose-h2:text-[#111111] prose-h2:font-medium prose-h2:tracking-tight
-                prose-h3:font-display prose-h3:text-[#111111] prose-h3:font-medium
+                prose-h2:font-display prose-h2:text-[#111111] prose-h2:font-medium prose-h2:tracking-tight prose-h2:mt-8 prose-h2:mb-3
+                prose-h3:font-display prose-h3:text-[#111111] prose-h3:font-medium prose-h3:mt-6 prose-h3:mb-2
+                prose-p:my-3
                 prose-strong:text-[#111111] prose-strong:font-semibold
+                prose-ul:list-disc prose-ul:pl-6 prose-ol:list-decimal prose-ol:pl-6 prose-li:my-1
+                prose-table:w-full prose-table:border-collapse prose-table:my-6
+                prose-th:border prose-th:border-zinc-200 prose-th:bg-[#F5F2FF] prose-th:px-4 prose-th:py-2.5 prose-th:text-left prose-th:text-xs prose-th:font-bold prose-th:uppercase prose-th:text-[#34236C]
+                prose-td:border prose-td:border-zinc-200 prose-td:px-4 prose-td:py-2.5 prose-td:text-sm
                 prose-a:text-[#34236C] prose-a:no-underline hover:prose-a:underline
+                [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-5 [&_.blog-box]:my-5
                 prose-img:rounded-xl prose-img:shadow-sm prose-img:max-w-md prose-img:w-full prose-img:max-h-[360px] prose-img:object-contain"
                 dangerouslySetInnerHTML={{
-                  __html: /<(h[1-4]|p|ul|ol|blockquote)\b/i.test(blog.content || "")
+                  __html: /<(h[1-4]|p|ul|ol|blockquote|table|div)\b/i.test(blog.content || "")
                     ? (blog.content || "").replace(/\n\n+/g, "<br /><br />")
                     : rowsToHtml(htmlOrTextToRows(blog.content || "")),
                 }}
