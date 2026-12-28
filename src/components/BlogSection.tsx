@@ -29,7 +29,11 @@ export const BlogSection = () => {
     );
   }
 
-  if (error || !blogs || blogs.length === 0) {
+  const visibleBlogs = (blogs || []).filter(
+    (b: any) => b.status !== "Draft" && b.showOnHomepage !== false
+  );
+
+  if (error || visibleBlogs.length === 0) {
     return null;
   }
 
@@ -80,7 +84,7 @@ export const BlogSection = () => {
           className="flex gap-5 overflow-x-auto snap-x snap-mandatory touch-pan-x pb-4 no-scrollbar"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          {blogs.map((blog: any, i: number) => (
+          {visibleBlogs.map((blog: any, i: number) => (
             <div
               key={blog._id || i}
               className="snap-start snap-always flex-shrink-0 w-[82vw] sm:w-[340px] lg:w-[380px] group"

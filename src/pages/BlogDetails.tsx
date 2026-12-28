@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { SEO } from "@/components/SEO";
+import { htmlOrTextToRows, rowsToHtml } from "@/components/Admin/BlogTableEditor";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ArrowLeft, Calendar, User, ExternalLink, ArrowRight } from "lucide-react";
@@ -172,13 +173,17 @@ const BlogDetails = () => {
               )}
 
               <div
-                className="prose prose-zinc max-w-none text-[#374151] leading-relaxed text-base sm:text-[17px]
+                className="prose prose-zinc max-w-none text-[#374151] leading-relaxed text-base sm:text-[17px] whitespace-pre-line
                 prose-h2:font-display prose-h2:text-[#111111] prose-h2:font-medium prose-h2:tracking-tight
                 prose-h3:font-display prose-h3:text-[#111111] prose-h3:font-medium
                 prose-strong:text-[#111111] prose-strong:font-semibold
                 prose-a:text-[#34236C] prose-a:no-underline hover:prose-a:underline
                 prose-img:rounded-xl prose-img:shadow-sm"
-                dangerouslySetInnerHTML={{ __html: blog.content }}
+                dangerouslySetInnerHTML={{
+                  __html: /<(h[1-4]|p|ul|ol|blockquote)\b/i.test(blog.content || "")
+                    ? (blog.content || "").replace(/\n\n+/g, "<br /><br />")
+                    : rowsToHtml(htmlOrTextToRows(blog.content || "")),
+                }}
               />
 
               {/* Optional Internal & External Links */}
