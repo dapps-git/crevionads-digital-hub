@@ -21,6 +21,7 @@ interface BlogRichEditorProps {
 export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
   const [editorMode, setEditorMode] = useState<"editor" | "table">("editor");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const insertAtCursor = (before: string, after = "", placeholder = "") => {
     const el = textareaRef.current;
@@ -53,10 +54,35 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
   };
 
   const handleImage = () => {
-    const url = window.prompt("Enter image URL:");
-    if (!url) return;
-    const alt = window.prompt("Enter image alt text (optional):") || "Blog image";
-    insertAtCursor(`<img src="${url}" alt="${alt}" />\n`, "", "");
+    imageInputRef.current?.click();
+  };
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxWidth = 1200;
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        const webpUrl = ctx
+          ? (ctx.drawImage(img, 0, 0, canvas.width, canvas.height),
+            canvas.toDataURL("image/webp", 0.82))
+          : (reader.result as string);
+
+        const alt = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ") || "Blog image";
+        insertAtCursor(`<img src="${webpUrl}" alt="${alt}" />\n`, "", "");
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   const toolbarButtons = [
@@ -140,6 +166,13 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
         <BlogTableEditor value={value} onChange={onChange} />
       ) : (
         <div className="border border-zinc-200 rounded-xl overflow-hidden bg-white">
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleImageFileChange}
+            className="hidden"
+          />
           <div className="flex flex-wrap items-center gap-1 px-3 py-2 bg-[#F8F6FF] border-b border-zinc-200">
             {toolbarButtons.map((btn) => (
               <button
