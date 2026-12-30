@@ -74,13 +74,76 @@ const DeferredSection = ({ id, minHeight = "240px", children }: DeferredSectionP
   return <div ref={ref} id={id} style={{ minHeight }} aria-hidden="true" />;
 };
 
+const homeSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.crevionads.com/#organization",
+      name: "CrevionAds",
+      url: "https://www.crevionads.com/",
+      description:
+        "CrevionAds is a performance-driven digital marketing, branding, web design, and AI app development agency in Kerala, India.",
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: "+91-8113908262",
+        contactType: "customer service",
+        areaServed: ["IN", "AE"],
+        availableLanguage: ["English", "Malayalam"],
+      },
+      sameAs: [
+        "https://www.instagram.com/crevion.ads/",
+        "https://www.linkedin.com/company/crevionads/",
+      ],
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://www.crevionads.com/#calicut",
+      name: "CrevionAds Head Office — Calicut",
+      parentOrganization: { "@id": "https://www.crevionads.com/#organization" },
+      telephone: "+91-8113908262",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Phase 2, 1st Floor, HiLITE Business Park",
+        addressLocality: "Kozhikode",
+        addressRegion: "Kerala",
+        addressCountry: "IN",
+      },
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://www.crevionads.com/#valanchery",
+      name: "CrevionAds — Valanchery",
+      parentOrganization: { "@id": "https://www.crevionads.com/#organization" },
+      telephone: "+91-8113908262",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "1st Floor, KPM Arcade, Calicut Rd",
+        addressLocality: "Valanchery",
+        addressRegion: "Kerala",
+        postalCode: "676552",
+        addressCountry: "IN",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.crevionads.com/#website",
+      url: "https://www.crevionads.com/",
+      name: "CrevionAds",
+      publisher: { "@id": "https://www.crevionads.com/#organization" },
+    },
+  ],
+};
+
 const Index = () => {
   return (
     <div className="min-h-screen bg-white overflow-x-clip">
       <SEO
-        title="Leading Web & AI Development Agency in Kerala, India | CrevionAds"
-        description="CrevionAds is the premier digital marketing, AI app development, and Web Design agency mainly focusing in India, Kerala. We build performance-driven solutions."
+        title="Leading Web, Branding & AI Development Agency in Kerala, India | CrevionAds"
+        description="CrevionAds is a premier digital marketing, branding, UI/UX, web design, and AI app development agency in Calicut & Valanchery, Kerala. Explore our services, projects, and contact our team."
+        keywords="CrevionAds, web development Kerala, digital marketing agency Calicut, branding agency Kerala, AI app development India, UI UX design Kozhikode, contact CrevionAds"
         canonical="https://www.crevionads.com/"
+        schemaData={homeSchema}
       />
       <Navbar />
       <main>

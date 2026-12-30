@@ -269,6 +269,11 @@ const AdminDashboard = () => {
                               ? `${item.workMode} • ${item.experience}${item.isActive === false ? " (Closed)" : ""}`
                               : (item.slug || item.category || "N/A")}
                         </span>
+                        {activeTab === "services" && item.parentService?.title && (
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-800">
+                            Inner of {item.parentService.title}
+                          </span>
+                        )}
                         {activeTab === "blogs" && (
                           <span
                             className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${

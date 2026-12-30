@@ -53,10 +53,12 @@ export const ServicesShowcaseSection = () => {
     queryFn: fetchServices,
   });
 
+  const mainApiServices = Array.isArray(apiServices)
+    ? apiServices.filter((s: any) => !s.parentService)
+    : [];
+
   const services: ServiceItem[] =
-    Array.isArray(apiServices) && apiServices.length > 0
-      ? apiServices
-      : fallbackServices;
+    mainApiServices.length > 0 ? mainApiServices : fallbackServices;
 
   return (
     <section id="services" className="bg-white py-12 md:py-16 border-b border-zinc-100 font-sans">

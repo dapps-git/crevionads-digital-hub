@@ -186,17 +186,18 @@ const BlogDetails = () => {
 
               <div
                 className="prose prose-zinc max-w-none text-[#374151] leading-relaxed text-base sm:text-[17px] whitespace-pre-line
-                prose-h2:font-display prose-h2:text-[#111111] prose-h2:font-medium prose-h2:tracking-tight prose-h2:mt-8 prose-h2:mb-3
-                prose-h3:font-display prose-h3:text-[#111111] prose-h3:font-medium prose-h3:mt-6 prose-h3:mb-2
-                prose-p:my-3
-                prose-strong:text-[#111111] prose-strong:font-semibold
-                prose-ul:list-disc prose-ul:pl-6 prose-ol:list-decimal prose-ol:pl-6 prose-li:my-1
+                [&_h2]:font-display [&_h2]:text-2xl sm:[&_h2]:text-[1.75rem] [&_h2]:font-bold [&_h2]:text-[#111111] [&_h2]:tracking-tight [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:leading-snug
+                [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-[#111111] [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:leading-snug
+                [&_p]:my-3
+                [&_strong]:text-[#111111] [&_strong]:font-semibold
+                [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-4 [&_li]:my-1.5
+                [&_blockquote]:border-l-4 [&_blockquote]:border-[#34236C] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-[#4B5563] [&_blockquote]:my-4
                 [&_table]:w-full [&_table]:border-collapse [&_table]:my-6
                 [&_th]:border [&_th]:border-zinc-300 [&_th]:bg-[#F5F2FF] [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-left [&_th]:text-xs [&_th]:font-bold [&_th]:uppercase [&_th]:text-[#34236C]
                 [&_td]:border [&_td]:border-zinc-300 [&_td]:px-4 [&_td]:py-2.5 [&_td]:text-sm
-                prose-a:text-[#34236C] prose-a:no-underline hover:prose-a:underline
+                [&_a]:text-[#6A00FF] [&_a]:underline [&_a]:font-medium hover:[&_a]:text-[#34236C]
                 [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-5 [&_.blog-box]:my-5
-                prose-img:rounded-xl prose-img:shadow-sm prose-img:max-w-md prose-img:w-full prose-img:max-h-[360px] prose-img:object-contain"
+                [&_img]:rounded-xl [&_img]:shadow-sm [&_img]:max-w-md [&_img]:w-full [&_img]:max-h-[360px] [&_img]:object-contain"
                 dangerouslySetInnerHTML={{
                   __html: /<(h[1-4]|p|ul|ol|blockquote|table|div)\b/i.test(blog.content || "")
                     ? (blog.content || "").replace(/\n\n+/g, "<br /><br />")
@@ -213,17 +214,37 @@ const BlogDetails = () => {
                         Explore More on CrevionAds
                       </h2>
                       <ul className="space-y-2">
-                        {internalLinks.map((lnk: any, idx: number) => (
-                          <li key={idx}>
-                            <Link
-                              to={lnk.url}
-                              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#34236C] hover:underline"
-                            >
-                              <ArrowRight className="w-3.5 h-3.5" />
-                              {lnk.label || lnk.url}
-                            </Link>
-                          </li>
-                        ))}
+                        {internalLinks.map((lnk: any, idx: number) => {
+                          const raw = (lnk.url || "").trim();
+                          const internalPath = raw
+                            .replace(/^https?:\/\/(www\.)?crevionads\.com/i, "")
+                            .trim();
+                          const isExternal = /^https?:\/\//i.test(internalPath);
+                          const toPath = internalPath.startsWith("/") ? internalPath : `/${internalPath}`;
+                          return (
+                            <li key={idx}>
+                              {isExternal ? (
+                                <a
+                                  href={raw}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#34236C] hover:underline"
+                                >
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                  {lnk.label || raw}
+                                </a>
+                              ) : (
+                                <Link
+                                  to={toPath}
+                                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#34236C] hover:underline"
+                                >
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                  {lnk.label || toPath}
+                                </Link>
+                              )}
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   )}
