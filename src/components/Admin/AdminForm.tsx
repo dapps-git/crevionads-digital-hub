@@ -4,6 +4,7 @@ import { Loader2, ChevronDown, ChevronUp, CheckCircle2, Circle, X } from "lucide
 import { useQuery } from "@tanstack/react-query";
 import { API_BASE_URL, fetchBlogs, fetchServices } from "@/lib/api";
 import { BlogFormSection } from "@/components/Admin/BlogFormSection";
+import { ALL_CATALOG_SERVICE_TITLES } from "@/data/servicesCatalog";
 
 interface AdminFormProps {
   type: string;
@@ -589,6 +590,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                   <option value="">Select Service / Category</option>
                   {Array.from(
                     new Set([
+                      ...ALL_CATALOG_SERVICE_TITLES,
                       "Web Design",
                       "UX/UI Design",
                       "App Development",
