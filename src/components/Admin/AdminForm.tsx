@@ -77,7 +77,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
   const { data: allServices } = useQuery({
     queryKey: ["services"],
     queryFn: fetchServices,
-    enabled: type === "works",
+    enabled: type === "works" || type === "services",
   });
 
   const [formData, setFormData] = useState<any>({
@@ -93,6 +93,8 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
     content: initialData?.content || "",
     detailedContent: initialData?.detailedContent || "",
     icon: initialData?.icon || "Smartphone",
+    parentService:
+      initialData?.parentService?._id || initialData?.parentService || "",
     link: initialData?.link || "",
     author: initialData?.author || "",
     tags: initialData?.tags?.join(", ") || "",
@@ -765,25 +767,80 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
           )}
 
           {type === "services" && (
-            <div className="space-y-1">
-              <label className="text-xs text-[#6B7280] uppercase tracking-wider">Icon</label>
-              <select
-                name="icon"
-                value={formData.icon}
-                onChange={handleChange}
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
-              >
-                <option value="Smartphone">Smartphone</option>
-                <option value="Globe">Globe</option>
-                <option value="Palette">Palette</option>
-                <option value="Megaphone">Megaphone</option>
-                <option value="Database">Database</option>
-                <option value="Bot">Bot</option>
-                <option value="ShoppingCart">ShoppingCart</option>
-                <option value="Layout">Layout</option>
-                <option value="Video">Video</option>
-              </select>
-            </div>
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-xs text-[#6B7280] uppercase tracking-wider">Icon</label>
+                  <select
+                    name="icon"
+                    value={formData.icon}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
+                  >
+                    <option value="Smartphone">Smartphone</option>
+                    <option value="Globe">Globe</option>
+                    <option value="Palette">Palette</option>
+                    <option value="Megaphone">Megaphone</option>
+                    <option value="Database">Database</option>
+                    <option value="Bot">Bot</option>
+                    <option value="ShoppingCart">ShoppingCart</option>
+                    <option value="Layout">Layout</option>
+                    <option value="Video">Video</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs text-[#6B7280] uppercase tracking-wider">
+                    Parent Service (Optional — for Inner Service)
+                  </label>
+                  <select
+                    name="parentService"
+                    value={formData.parentService}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
+                  >
+                    <option value="">None (Main Service)</option>
+                    {(allServices || [])
+                      .filter(
+                        (s: any) =>
+                          !s.parentService && s._id !== initialData?._id
+                      )
+                      .map((s: any) => (
+                        <option key={s._id} value={s._id}>
+                          {s.title}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                <div className="space-y-1">
+                  <label className="text-xs text-[#6B7280] uppercase tracking-wider">
+                    SEO Title (Service Page)
+                  </label>
+                  <input
+                    name="seoTitle"
+                    value={formData.seoTitle}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
+                    placeholder="e.g. Branding Agency in Kerala | CrevionAds"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs text-[#6B7280] uppercase tracking-wider">
+                    SEO Meta Description
+                  </label>
+                  <input
+                    name="metaDescription"
+                    value={formData.metaDescription}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0"
+                    placeholder="Short SEO description for search engines..."
+                  />
+                </div>
+              </div>
+            </>
           )}
 
           {type === "blogs" && (

@@ -272,9 +272,12 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
 
   const handleLink = () => {
     saveSelection();
-    const url = window.prompt("Enter link URL (e.g. https://example.com):");
-    if (!url) return;
-    runCommand("createLink", url);
+    const rawUrl = window.prompt("Enter link URL (e.g. /services/branding or https://example.com):");
+    if (!rawUrl) return;
+    const url = rawUrl.trim();
+    const normalized =
+      url.startsWith("/") || /^https?:\/\//i.test(url) ? url : `https://${url}`;
+    runCommand("createLink", normalized);
   };
 
   const handleImage = () => {
@@ -313,13 +316,13 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
   const toolbarButtons = [
     { label: "Bold", icon: Bold, onClick: () => runCommand("bold") },
     { label: "Italic", icon: Italic, onClick: () => runCommand("italic") },
-    { label: "Normal", icon: Pilcrow, onClick: () => runCommand("formatBlock", "<p>") },
-    { label: "H2", icon: Heading2, onClick: () => runCommand("formatBlock", "<h2>") },
-    { label: "H3", icon: Heading3, onClick: () => runCommand("formatBlock", "<h3>") },
+    { label: "Normal", icon: Pilcrow, onClick: () => runCommand("formatBlock", "p") },
+    { label: "H2", icon: Heading2, onClick: () => runCommand("formatBlock", "h2") },
+    { label: "H3", icon: Heading3, onClick: () => runCommand("formatBlock", "h3") },
     { label: "Link", icon: Link2, onClick: handleLink },
     { label: "Image", icon: ImageIcon, onClick: handleImage },
     { label: "List", icon: List, onClick: () => runCommand("insertUnorderedList") },
-    { label: "Quote", icon: Quote, onClick: () => runCommand("formatBlock", "<blockquote>") },
+    { label: "Quote", icon: Quote, onClick: () => runCommand("formatBlock", "blockquote") },
     { label: "Box", icon: Square, onClick: handleInsertBox },
     { label: "Table", icon: Table2, onClick: handleInsertTable },
   ];
@@ -378,7 +381,7 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
         <BlogTableEditor value={value} onChange={onChange} />
       ) : editorMode === "preview" ? (
         <div
-          className="border border-zinc-200 rounded-xl bg-white p-5 max-h-[420px] overflow-y-auto prose prose-zinc max-w-none text-sm text-[#374151] leading-relaxed prose-h2:font-display prose-h2:text-[#111111] prose-h2:mt-6 prose-h2:mb-2 prose-h3:font-display prose-h3:text-[#111111] prose-h3:mt-4 prose-h3:mb-2 prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_th]:border [&_th]:border-zinc-300 [&_th]:bg-[#F5F2FF] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:text-xs [&_th]:font-bold [&_td]:border [&_td]:border-zinc-300 [&_td]:px-3 [&_td]:py-2 [&_td]:text-xs [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-4 [&_.blog-box]:my-4 prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain"
+          className="border border-zinc-200 rounded-xl bg-white p-5 max-h-[420px] overflow-y-auto prose prose-zinc max-w-none text-sm text-[#374151] leading-relaxed [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#111111] [&_h2]:mt-6 [&_h2]:mb-2 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-[#111111] [&_h3]:mt-4 [&_h3]:mb-2 [&_p]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-3 [&_li]:my-1 [&_blockquote]:border-l-4 [&_blockquote]:border-[#34236C] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-[#4B5563] [&_blockquote]:my-3 [&_a]:text-[#6A00FF] [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_th]:border [&_th]:border-zinc-300 [&_th]:bg-[#F5F2FF] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:text-xs [&_th]:font-bold [&_td]:border [&_td]:border-zinc-300 [&_td]:px-3 [&_td]:py-2 [&_td]:text-xs [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-4 [&_.blog-box]:my-4 prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain"
           dangerouslySetInnerHTML={{ __html: value || "<p>Nothing to preview yet.</p>" }}
         />
       ) : (
@@ -461,7 +464,7 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
             onKeyUp={saveSelection}
             onMouseUp={saveSelection}
             data-placeholder="Write your blog content here... Use headings, paragraphs, images, bullet points, and quotations."
-            className="min-h-[260px] max-h-[420px] overflow-y-auto px-4 py-3 text-sm text-[#111111] leading-relaxed focus:outline-none prose prose-zinc max-w-none prose-h2:font-display prose-h2:text-xl prose-h2:font-semibold prose-h3:font-display prose-h3:text-lg prose-h3:font-semibold prose-ul:list-disc prose-ul:pl-5 prose-ol:list-decimal prose-ol:pl-5 [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_th]:border [&_th]:border-zinc-300 [&_th]:bg-[#F5F2FF] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:text-xs [&_th]:font-bold [&_td]:border [&_td]:border-zinc-300 [&_td]:px-3 [&_td]:py-2 [&_td]:text-xs [&_td]:min-w-[80px] [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-4 [&_.blog-box]:my-4 prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain empty:before:content-[attr(data-placeholder)] empty:before:text-[#9CA3AF]"
+            className="min-h-[260px] max-h-[420px] overflow-y-auto px-4 py-3 text-sm text-[#111111] leading-relaxed focus:outline-none prose prose-zinc max-w-none [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#111111] [&_h2]:mt-5 [&_h2]:mb-2 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-[#111111] [&_h3]:mt-4 [&_h3]:mb-1.5 [&_p]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-3 [&_li]:my-1 [&_blockquote]:border-l-4 [&_blockquote]:border-[#34236C] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-[#4B5563] [&_blockquote]:my-3 [&_a]:text-[#6A00FF] [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_th]:border [&_th]:border-zinc-300 [&_th]:bg-[#F5F2FF] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:text-xs [&_th]:font-bold [&_td]:border [&_td]:border-zinc-300 [&_td]:px-3 [&_td]:py-2 [&_td]:text-xs [&_td]:min-w-[80px] [&_.blog-box]:rounded-xl [&_.blog-box]:border [&_.blog-box]:border-[#34236C]/20 [&_.blog-box]:bg-[#F8F6FF] [&_.blog-box]:p-4 [&_.blog-box]:my-4 prose-img:rounded-xl prose-img:max-w-xs prose-img:max-h-[240px] prose-img:object-contain empty:before:content-[attr(data-placeholder)] empty:before:text-[#9CA3AF]"
           />
 
           <div className="flex items-center justify-between px-4 py-2 bg-[#F8F6FF] border-t border-zinc-200 text-[11px] text-[#6B7280]">
