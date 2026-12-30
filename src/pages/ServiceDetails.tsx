@@ -7,6 +7,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchServiceBySlug, fetchWorks } from "@/lib/api";
+import { findCatalogServiceBySlug } from "@/data/servicesCatalog";
 
 const normalizeText = (value?: string) =>
   (value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -15,11 +16,32 @@ const ServiceDetails = () => {
   const { serviceSlug } = useParams();
   const navigate = useNavigate();
 
-  const { data: service, isLoading: isServiceLoading, error } = useQuery({
+  const { data: apiService, isLoading: isServiceLoading, error } = useQuery({
     queryKey: ["service", serviceSlug],
-    queryFn: () => fetchServiceBySlug(serviceSlug as string),
+    queryFn: async () => {
+      try {
+        return await fetchServiceBySlug(serviceSlug as string);
+      } catch (err) {
+        const catalogFallback = findCatalogServiceBySlug(serviceSlug);
+        if (catalogFallback) return catalogFallback;
+        throw err;
+      }
+    },
     enabled: !!serviceSlug,
+    retry: false,
   });
+
+  const catalogMatch = findCatalogServiceBySlug(serviceSlug);
+  const service = apiService
+    ? {
+        ...apiService,
+        subServices:
+          Array.isArray(apiService.subServices) && apiService.subServices.length > 0
+            ? apiService.subServices
+            : catalogMatch?.subServices || [],
+        parentService: apiService.parentService || catalogMatch?.parentService || null,
+      }
+    : null;
 
   const { data: works, isLoading: isWorksLoading } = useQuery({
     queryKey: ["works"],

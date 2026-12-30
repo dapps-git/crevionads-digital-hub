@@ -4,6 +4,7 @@ import { Loader2, ChevronDown, ChevronUp, CheckCircle2, Circle, X } from "lucide
 import { useQuery } from "@tanstack/react-query";
 import { API_BASE_URL, fetchBlogs, fetchServices } from "@/lib/api";
 import { BlogFormSection } from "@/components/Admin/BlogFormSection";
+import { ALL_CATALOG_SERVICE_TITLES } from "@/data/servicesCatalog";
 
 interface AdminFormProps {
   type: string;
@@ -64,6 +65,7 @@ const compressImageToWebP = (file: File, maxWidth = 1200, quality = 0.82): Promi
 
 const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormProps) => {
   const isEditing = !!initialData?._id;
+  const isAddingInnerService = !isEditing && type === "services" && !!initialData?.parentService;
   const [isLoading, setIsLoading] = useState(false);
   const [showSeoPanel, setShowSeoPanel] = useState(false);
   const [imageCompressed, setImageCompressed] = useState(false);
@@ -588,6 +590,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                   <option value="">Select Service / Category</option>
                   {Array.from(
                     new Set([
+                      ...ALL_CATALOG_SERVICE_TITLES,
                       "Web Design",
                       "UX/UI Design",
                       "App Development",
@@ -811,6 +814,11 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
                         </option>
                       ))}
                   </select>
+                  {isAddingInnerService && (
+                    <p className="text-[11px] text-[#6A00FF] font-medium">
+                      Creating an inner service — upload its image, SEO title &amp; description below, then assign projects to it under Projects.
+                    </p>
+                  )}
                 </div>
               </div>
 

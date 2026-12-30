@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   LogOut, Plus, Edit, Trash2, Search, X, 
-  FileText, Briefcase, Settings, Menu, MessageSquare, UserPlus, Users
+  FileText, Briefcase, Settings, Menu, MessageSquare, UserPlus, Users, RefreshCw
 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -60,6 +60,26 @@ const AdminDashboard = () => {
       deleteMutation.mutate({ id, type: activeTab });
     }
   };
+
+  const syncServicesMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`${API_BASE_URL}/services/seed`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${admin?.token}`,
+        },
+      });
+      if (!response.ok) throw new Error("Failed to sync services");
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["services"] });
+      toast.success(data?.message || "Services synced!");
+    },
+    onError: (err: any) => {
+      toast.error(err.message || "Failed to sync services");
+    },
+  });
 
   const handleLogout = () => {
     logout();
@@ -194,12 +214,25 @@ const AdminDashboard = () => {
           </div>
           
           {activeTab !== "applications" && (
-            <button 
-              onClick={() => { setEditingItem(null); setIsModalOpen(true); }}
-              className="bg-[#34236C] hover:bg-[#231550] text-white font-semibold flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl shadow-sm transition-colors"
-            >
-              <Plus size={20} /> Add New {activeTab === "works" ? "project" : activeTab.slice(0, -1)}
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {activeTab === "services" && (
+                <button
+                  type="button"
+                  disabled={syncServicesMutation.isPending}
+                  onClick={() => syncServicesMutation.mutate()}
+                  className="bg-white border border-[#34236C]/25 hover:bg-[#F2E8FF] text-[#34236C] font-semibold flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl shadow-sm transition-colors text-sm disabled:opacity-60"
+                >
+                  <RefreshCw size={16} className={syncServicesMutation.isPending ? "animate-spin" : ""} />
+                  <span>{syncServicesMutation.isPending ? "Syncing..." : "Sync 6 + 36 Services"}</span>
+                </button>
+              )}
+              <button 
+                onClick={() => { setEditingItem(null); setIsModalOpen(true); }}
+                className="bg-[#34236C] hover:bg-[#231550] text-white font-semibold flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl shadow-sm transition-colors"
+              >
+                <Plus size={20} /> Add New {activeTab === "works" ? "project" : activeTab.slice(0, -1)}
+              </button>
+            </div>
           )}
         </header>
 
@@ -293,6 +326,20 @@ const AdminDashboard = () => {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-1">
+                      {activeTab === "services" && !item.parentService && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingItem({ parentService: item._id });
+                            setIsModalOpen(true);
+                          }}
+                          title={`Add inner service under ${item.title}`}
+                          className="px-2.5 py-1.5 hover:bg-[#F2E8FF] rounded-lg text-xs font-semibold text-[#34236C] transition-colors inline-flex items-center gap-1"
+                        >
+                          <Plus size={14} />
+                          <span>Inner</span>
+                        </button>
+                      )}
                       {activeTab !== "applications" && (
                         <button 
                           onClick={() => { setEditingItem(item); setIsModalOpen(true); }}

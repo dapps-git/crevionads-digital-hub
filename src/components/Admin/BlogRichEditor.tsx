@@ -270,6 +270,61 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
     );
   };
 
+  const applyHeading = (tag: "h2" | "h3" | "p") => {
+    const el = editorRef.current;
+    if (!el) return;
+
+    const scrollParent = el.closest(".overflow-y-auto") as HTMLElement | null;
+    const prevParentScroll = scrollParent?.scrollTop ?? 0;
+    const prevEditorScroll = el.scrollTop;
+
+    el.focus({ preventScroll: true });
+    restoreSelection();
+
+    const sel = window.getSelection();
+    const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null;
+    const selectedText = range ? range.toString() : "";
+
+    // Find enclosing block element inside the editor
+    let blockNode: Node | null = range?.commonAncestorContainer ?? null;
+    while (
+      blockNode &&
+      blockNode !== el &&
+      !(
+        blockNode.nodeType === Node.ELEMENT_NODE &&
+        /^(P|DIV|H1|H2|H3|H4|LI|BLOCKQUOTE)$/i.test((blockNode as HTMLElement).tagName)
+      )
+    ) {
+      blockNode = blockNode.parentNode;
+    }
+
+    const blockText = (blockNode?.textContent || "").trim();
+    const isPartialSelection =
+      tag !== "p" &&
+      !!range &&
+      !range.collapsed &&
+      selectedText.trim().length > 0 &&
+      blockText.length > selectedText.trim().length;
+
+    if (isPartialSelection) {
+      const escaped = selectedText
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      document.execCommand("insertHTML", false, `<${tag}>${escaped}</${tag}>`);
+    } else {
+      document.execCommand("formatBlock", false, tag);
+    }
+
+    saveSelection();
+    onChange(el.innerHTML);
+
+    requestAnimationFrame(() => {
+      el.scrollTop = prevEditorScroll;
+      if (scrollParent) scrollParent.scrollTop = prevParentScroll;
+    });
+  };
+
   const handleLink = () => {
     saveSelection();
     const rawUrl = window.prompt("Enter link URL (e.g. /services/branding or https://example.com):");
@@ -316,9 +371,9 @@ export const BlogRichEditor = ({ value, onChange }: BlogRichEditorProps) => {
   const toolbarButtons = [
     { label: "Bold", icon: Bold, onClick: () => runCommand("bold") },
     { label: "Italic", icon: Italic, onClick: () => runCommand("italic") },
-    { label: "Normal", icon: Pilcrow, onClick: () => runCommand("formatBlock", "p") },
-    { label: "H2", icon: Heading2, onClick: () => runCommand("formatBlock", "h2") },
-    { label: "H3", icon: Heading3, onClick: () => runCommand("formatBlock", "h3") },
+    { label: "Normal", icon: Pilcrow, onClick: () => applyHeading("p") },
+    { label: "H2", icon: Heading2, onClick: () => applyHeading("h2") },
+    { label: "H3", icon: Heading3, onClick: () => applyHeading("h3") },
     { label: "Link", icon: Link2, onClick: handleLink },
     { label: "Image", icon: ImageIcon, onClick: handleImage },
     { label: "List", icon: List, onClick: () => runCommand("insertUnorderedList") },
