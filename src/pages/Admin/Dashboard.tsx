@@ -293,6 +293,20 @@ const AdminDashboard = () => {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-1">
+                      {activeTab === "services" && !item.parentService && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingItem({ parentService: item._id });
+                            setIsModalOpen(true);
+                          }}
+                          title={`Add inner service under ${item.title}`}
+                          className="px-2.5 py-1.5 hover:bg-[#F2E8FF] rounded-lg text-xs font-semibold text-[#34236C] transition-colors inline-flex items-center gap-1"
+                        >
+                          <Plus size={14} />
+                          <span>Inner</span>
+                        </button>
+                      )}
                       {activeTab !== "applications" && (
                         <button 
                           onClick={() => { setEditingItem(item); setIsModalOpen(true); }}
