@@ -19,9 +19,6 @@ const ServicesShowcaseSection = lazy(() =>
     default: m.ServicesShowcaseSection,
   }))
 );
-const BlogSection = lazy(() =>
-  import("@/components/BlogSection").then((m) => ({ default: m.BlogSection }))
-);
 const HiringSection = lazy(() =>
   import("@/components/HiringSection").then((m) => ({ default: m.HiringSection }))
 );
@@ -157,9 +154,6 @@ const Index = () => {
         </DeferredSection>
         <DeferredSection id="services" minHeight="360px">
           <ServicesShowcaseSection />
-        </DeferredSection>
-        <DeferredSection id="blog" minHeight="360px">
-          <BlogSection />
         </DeferredSection>
         <DeferredSection id="careers" minHeight="200px">
           <HiringSection />

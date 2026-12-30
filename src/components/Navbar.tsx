@@ -3,13 +3,16 @@ import { Menu, X } from "lucide-react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchServices } from "@/lib/api";
+import { SERVICES_CATALOG } from "@/data/servicesCatalog";
 import lightHeroLogo from "@/assets/crevion_ads_logo.webp";
 import darkBgLogo from "@/assets/crevionads_logo.webp";
 
 const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "Services", href: "#services" },
-  { label: "Our Reach", href: "#about" },
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Projects", href: "/projects" },
+  { label: "Blogs", href: "/blogs" },
 ];
 
 export const Navbar = () => {
@@ -22,6 +25,20 @@ export const Navbar = () => {
   const { data: services } = useQuery({
     queryKey: ["services"],
     queryFn: fetchServices,
+  });
+
+  const mainServices = SERVICES_CATALOG.map((cat) => {
+    const dbMatch = (services || []).find(
+      (s: any) =>
+        !s.parentService &&
+        (s.slug?.toLowerCase() === cat.slug ||
+          s.title?.toLowerCase() === cat.title.toLowerCase())
+    );
+    return {
+      _id: dbMatch?._id || cat.slug,
+      title: dbMatch?.title || cat.title,
+      slug: dbMatch?.slug || cat.slug,
+    };
   });
 
   useEffect(() => {
@@ -106,10 +123,10 @@ export const Navbar = () => {
               if (link.label === "Services") {
                 return (
                   <div key={link.label} className="relative group py-2">
-                    <button
-                      onClick={(e) => smoothScroll(e as any, link.href)}
+                    <Link
+                      to={link.href}
                       className={`text-[11px] font-semibold uppercase tracking-[0.16em] transition-all duration-300 flex items-center gap-1 ${
-                        activeSection === link.href
+                        location.pathname.startsWith("/services")
                           ? isLightBar
                             ? "text-[#4A12B0]"
                             : "text-brand-primary"
@@ -132,13 +149,13 @@ export const Navbar = () => {
                           d="M19 9l-7 7-7-7"
                         />
                       </svg>
-                    </button>
+                    </Link>
 
                     {/* Dropdown */}
                     <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-300 z-50">
                       <div className="p-2 border border-white/10 shadow-2xl backdrop-blur-2xl bg-[#0a0616]/95 rounded-xl flex flex-col gap-1">
-                        {services && services.length > 0 ? (
-                          services.map((service: any) => (
+                        {mainServices.length > 0 ? (
+                          mainServices.map((service: any) => (
                             <Link
                               key={service._id}
                               to={`/services/${service.slug}`}
@@ -155,6 +172,31 @@ export const Navbar = () => {
                       </div>
                     </div>
                   </div>
+                );
+              }
+
+              if (link.href.startsWith("/")) {
+                const isActiveRoute =
+                  link.href === "/"
+                    ? location.pathname === "/"
+                    : location.pathname === link.href ||
+                      (link.href === "/blogs" && location.pathname.startsWith("/blog"));
+                return (
+                  <Link
+                    key={link.label}
+                    to={link.href}
+                    className={`text-[11px] font-semibold uppercase tracking-[0.16em] transition-all duration-300 relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:h-[2px] after:bg-[#6A00FF] after:transition-all after:duration-300 ${
+                      isActiveRoute
+                        ? isLightBar
+                          ? "text-[#4A12B0] after:w-full"
+                          : "text-brand-primary after:w-full"
+                        : isLightBar
+                          ? "text-[#111111] hover:text-[#6A00FF] after:w-0 hover:after:w-full"
+                          : "text-zinc-200 hover:text-white after:w-0 hover:after:w-full"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
                 );
               }
 
@@ -206,8 +248,9 @@ export const Navbar = () => {
                 if (link.label === "Services") {
                   return (
                     <div key={link.label} className="flex flex-col gap-1.5 py-1">
-                      <button
-                        onClick={(e) => smoothScroll(e as any, link.href)}
+                      <Link
+                        to={link.href}
+                        onClick={() => setMobileOpen(false)}
                         className={`text-base font-bold uppercase tracking-widest text-left py-1.5 transition-colors ${
                           isLightBar
                             ? "text-[#111111] hover:text-[#6A00FF]"
@@ -215,14 +258,14 @@ export const Navbar = () => {
                         }`}
                       >
                         Services
-                      </button>
+                      </Link>
                       <div
                         className={`flex flex-col gap-2 pl-4 border-l ml-1 ${
                           isLightBar ? "border-black/15" : "border-white/10"
                         }`}
                       >
-                        {services && services.length > 0 ? (
-                          services.map((service: any) => (
+                        {mainServices.length > 0 ? (
+                          mainServices.map((service: any) => (
                             <Link
                               key={service._id}
                               to={`/services/${service.slug}`}
@@ -243,6 +286,27 @@ export const Navbar = () => {
                         )}
                       </div>
                     </div>
+                  );
+                }
+
+                if (link.href.startsWith("/")) {
+                  return (
+                    <Link
+                      key={link.label}
+                      to={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`text-base font-bold uppercase tracking-widest transition-colors py-1.5 ${
+                        location.pathname === link.href
+                          ? isLightBar
+                            ? "text-[#6A00FF]"
+                            : "text-brand-primary"
+                          : isLightBar
+                            ? "text-[#111111] hover:text-[#6A00FF]"
+                            : "text-zinc-200 hover:text-white"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
                   );
                 }
 

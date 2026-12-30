@@ -11,7 +11,11 @@ import { ScrollToTopButton } from "./components/ScrollToTopButton";
 import Index from "./pages/Index.tsx";
 
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const About = lazy(() => import("./pages/About.tsx"));
+const Services = lazy(() => import("./pages/Services.tsx"));
+const Projects = lazy(() => import("./pages/Projects.tsx"));
 const ServiceDetails = lazy(() => import("./pages/ServiceDetails.tsx"));
+const Blogs = lazy(() => import("./pages/Blogs.tsx"));
 const BlogDetails = lazy(() => import("./pages/BlogDetails.tsx"));
 const WorkDetails = lazy(() => import("./pages/WorkDetails.tsx"));
 const AdminLogin = lazy(() => import("./pages/Admin/Login.tsx"));
@@ -46,7 +50,11 @@ const App = () => (
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/services" element={<Services />} />
               <Route path="/services/:serviceSlug" element={<ServiceDetails />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/blogs" element={<Blogs />} />
               <Route path="/blog/:blogSlug" element={<BlogDetails />} />
               <Route path="/work/:workId" element={<WorkDetails />} />
 
