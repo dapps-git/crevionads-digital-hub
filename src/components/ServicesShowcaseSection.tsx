@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { fetchServices } from "@/lib/api";
+import { SERVICES_CATALOG } from "@/data/servicesCatalog";
 
 interface ServiceItem {
   _id?: string;
@@ -53,12 +54,29 @@ export const ServicesShowcaseSection = () => {
     queryFn: fetchServices,
   });
 
-  const mainApiServices = Array.isArray(apiServices)
-    ? apiServices.filter((s: any) => !s.parentService)
-    : [];
+  const services: ServiceItem[] = SERVICES_CATALOG.map((cat) => {
+    const dbMatch = Array.isArray(apiServices)
+      ? apiServices.find(
+          (s: any) =>
+            !s.parentService &&
+            (s.slug?.toLowerCase() === cat.slug ||
+              s.title?.toLowerCase() === cat.title.toLowerCase())
+        )
+      : undefined;
 
-  const services: ServiceItem[] =
-    mainApiServices.length > 0 ? mainApiServices : fallbackServices;
+    return dbMatch
+      ? {
+          ...cat,
+          ...dbMatch,
+          slug: dbMatch.slug || cat.slug,
+        }
+      : {
+          id: cat.slug,
+          slug: cat.slug,
+          title: cat.title,
+          desc: cat.desc,
+        };
+  });
 
   return (
     <section id="services" className="bg-white py-12 md:py-16 border-b border-zinc-100 font-sans">
