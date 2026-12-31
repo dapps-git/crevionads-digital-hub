@@ -54,7 +54,7 @@ const Projects = () => {
                   to={`/work/${work._id}`}
                   className="group block"
                 >
-                  <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F8F6FF] flex items-center justify-center">
+                  <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-white flex items-center justify-center">
                     <img
                       src={work.image}
                       alt={work.title}

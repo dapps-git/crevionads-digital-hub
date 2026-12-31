@@ -11,6 +11,8 @@ export interface CatalogMainService {
   slug: string;
   aliases?: string[];
   desc: string;
+  introParagraphs?: string[];
+  bulletPoints?: string[];
   seoTitle: string;
   metaDescription: string;
   innerServices: CatalogInnerService[];
@@ -33,7 +35,23 @@ export const SERVICES_CATALOG: CatalogMainService[] = [
     title: "Digital Marketing",
     slug: "digital-marketing",
     aliases: ["marketing"],
-    desc: "Performance-driven digital marketing strategies to grow traffic, leads, and revenue.",
+    desc: "Our digital marketing services help businesses improve online visibility, reach relevant audiences and generate business opportunities through strategic digital campaigns.",
+    introParagraphs: [
+      "Our digital marketing services help businesses improve online visibility, reach relevant audiences and generate business opportunities through strategic digital campaigns.",
+      "We develop marketing campaigns based on business objectives, target audiences and market requirements.",
+    ],
+    bulletPoints: [
+      "Search Engine Optimisation (SEO)",
+      "Google Ads Management",
+      "Meta Ads Management",
+      "Social Media Marketing",
+      "Local SEO",
+      "Google Business Profile Optimisation",
+      "Lead Generation Campaigns",
+      "Search Engine Marketing",
+      "Online Brand Promotion",
+      "Digital Marketing Strategy",
+    ],
     seoTitle: "Digital Marketing Services in Kerala | CrevionAds",
     metaDescription:
       "Full-service digital marketing by CrevionAds: SEO, Google Ads, Meta Ads, Social Media Marketing, Local SEO, and Lead Generation.",
@@ -50,7 +68,22 @@ export const SERVICES_CATALOG: CatalogMainService[] = [
     title: "Website Development",
     slug: "website-development",
     aliases: ["web-development", "web-design"],
-    desc: "Fast, responsive, conversion-focused websites built for modern businesses.",
+    desc: "We design and develop professional websites that help businesses establish a strong online presence and connect with their customers.",
+    introParagraphs: [
+      "We design and develop professional websites that help businesses establish a strong online presence and connect with their customers.",
+      "We focus on responsive layouts, user-friendly navigation, performance and SEO-friendly website structures.",
+    ],
+    bulletPoints: [
+      "Business Website Development",
+      "Corporate Website Development",
+      "Ecommerce Website Development",
+      "WordPress Website Development",
+      "Shopify Store Development",
+      "Custom Web Application Development",
+      "Responsive Website Design",
+      "Website Redesign and Maintenance",
+      "Landing Page Development",
+    ],
     seoTitle: "Website Development Agency in Kerala | CrevionAds",
     metaDescription:
       "Business websites, e-commerce, WordPress, Shopify, custom web development, and website maintenance by CrevionAds.",
@@ -67,7 +100,22 @@ export const SERVICES_CATALOG: CatalogMainService[] = [
     title: "Software Development",
     slug: "software-development",
     aliases: ["app-development", "app-develop"],
-    desc: "Scalable custom software, ERP, CRM, mobile apps, and web applications.",
+    desc: "We develop custom software solutions that help businesses simplify operations, improve productivity and manage their daily activities efficiently.",
+    introParagraphs: [
+      "We develop custom software solutions that help businesses simplify operations, improve productivity and manage their daily activities efficiently.",
+      "Whether you are a startup or an established organisation, we develop software around your specific business requirements.",
+    ],
+    bulletPoints: [
+      "Custom Business Software Development",
+      "ERP Software Development",
+      "CRM Software Development",
+      "Business Management Software",
+      "Inventory Management Systems",
+      "Billing and Accounting Software",
+      "Workflow Automation",
+      "Web-Based Applications",
+      "Enterprise Software Solutions",
+    ],
     seoTitle: "Custom Software & App Development | CrevionAds",
     metaDescription:
       "Custom software solutions, ERP, CRM, business management software, mobile apps, and web applications by CrevionAds.",
@@ -84,7 +132,22 @@ export const SERVICES_CATALOG: CatalogMainService[] = [
     title: "Branding & Creative Design",
     slug: "branding-creative-design",
     aliases: ["branding", "graphic-design", "ux-ui-design"],
-    desc: "Distinctive brand identities, logos, creatives, brochures, and packaging design.",
+    desc: "Build a recognisable and consistent brand identity with our creative and branding services.",
+    introParagraphs: [
+      "Build a recognisable and consistent brand identity with our creative and branding services.",
+      "We help businesses communicate their identity through professional design and creative content. From brand identity to digital creatives, we help maintain consistency across your business communication.",
+    ],
+    bulletPoints: [
+      "Brand Identity Design",
+      "Logo Design",
+      "Brand Strategy",
+      "Social Media Creatives",
+      "Marketing Posters and Banners",
+      "Promotional Video Production",
+      "Corporate Design Materials",
+      "Creative Content Development",
+      "Product and Business Promotional Videos",
+    ],
     seoTitle: "Branding & Creative Design Agency | CrevionAds",
     metaDescription:
       "Logo design, brand identity, graphic design, social media creatives, brochure & catalogue design, and packaging design.",
@@ -101,6 +164,17 @@ export const SERVICES_CATALOG: CatalogMainService[] = [
     title: "Video Production",
     slug: "video-production",
     desc: "High-impact promotional, product, corporate, and AI-powered video production.",
+    introParagraphs: [
+      "High-impact promotional, product, corporate, and AI-powered video production tailored for digital growth and brand storytelling.",
+    ],
+    bulletPoints: [
+      "Promotional Videos",
+      "Social Media Reels",
+      "Video Editing",
+      "AI Video Production",
+      "Product Videos",
+      "Corporate Videos",
+    ],
     seoTitle: "Video Production & Reels Agency | CrevionAds",
     metaDescription:
       "Promotional videos, social media reels, video editing, AI video production, product videos, and corporate videos by CrevionAds.",
@@ -117,7 +191,21 @@ export const SERVICES_CATALOG: CatalogMainService[] = [
     title: "AI & Automation",
     slug: "ai-automation",
     aliases: ["ai-and-automation"],
-    desc: "Intelligent AI agents, chatbots, workflow automation, and system integrations.",
+    desc: "We help businesses explore AI-powered solutions and automation to improve productivity and simplify repetitive business processes.",
+    introParagraphs: [
+      "We help businesses explore AI-powered solutions and automation to improve productivity and simplify repetitive business processes.",
+      "We focus on practical AI applications that support business operations and customer communication.",
+    ],
+    bulletPoints: [
+      "AI Business Automation",
+      "AI Chatbot Development",
+      "AI Agent Development",
+      "Workflow Automation",
+      "Business Process Automation",
+      "AI-Powered Business Tools",
+      "Intelligent Customer Support Solutions",
+      "Automated Lead Management",
+    ],
     seoTitle: "AI & Business Automation Solutions | CrevionAds",
     metaDescription:
       "AI agent development, business process automation, AI chatbots, workflow automation, and system integration by CrevionAds.",
