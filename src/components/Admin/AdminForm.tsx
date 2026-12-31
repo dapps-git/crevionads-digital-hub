@@ -94,6 +94,9 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
     mockups: Array.isArray(initialData?.mockups) ? initialData.mockups : [],
     content: initialData?.content || "",
     detailedContent: initialData?.detailedContent || "",
+    contentSections: Array.isArray(initialData?.contentSections)
+      ? initialData.contentSections
+      : [],
     icon: initialData?.icon || "Smartphone",
     parentService:
       initialData?.parentService?._id || initialData?.parentService || "",
@@ -139,7 +142,7 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const compressed = await compressImageToWebP(file);
+      const compressed = await compressImageToWebP(file, 800, 0.8);
       setFormData((prev: any) => ({ ...prev, [fieldName]: compressed }));
       if (fieldName === "image") setImageCompressed(true);
       toast.success("Image compressed to WebP");
@@ -176,6 +179,57 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
       toast.error("Failed to process one or more mockups");
     }
     e.target.value = "";
+  };
+
+  const handleSectionImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    idx: number
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageToWebP(file, 800, 0.8);
+      setFormData((prev: any) => {
+        const next = [...(prev.contentSections || [])];
+        next[idx] = { ...next[idx], image: compressed };
+        return { ...prev, contentSections: next };
+      });
+      toast.success("Section image attached");
+    } catch {
+      toast.error("Failed to process image");
+    }
+    e.target.value = "";
+  };
+
+  const addContentSection = () => {
+    setFormData((prev: any) => ({
+      ...prev,
+      contentSections: [
+        ...(prev.contentSections || []),
+        { heading: "", body: "", image: "" },
+      ],
+    }));
+  };
+
+  const updateContentSection = (
+    idx: number,
+    field: "heading" | "body" | "image",
+    value: string
+  ) => {
+    setFormData((prev: any) => {
+      const next = [...(prev.contentSections || [])];
+      next[idx] = { ...next[idx], [field]: value };
+      return { ...prev, contentSections: next };
+    });
+  };
+
+  const removeContentSection = (idx: number) => {
+    setFormData((prev: any) => ({
+      ...prev,
+      contentSections: (prev.contentSections || []).filter(
+        (_: any, i: number) => i !== idx
+      ),
+    }));
   };
 
   const removeMockup = (index: number) => {
@@ -859,19 +913,115 @@ const AdminForm = ({ type, initialData, onClose, onSuccess, token }: AdminFormPr
           )}
 
           {type === "services" && (
-            <div className="space-y-1">
-              <label className="text-xs text-[#6B7280] uppercase tracking-wider">
-                Detailed Content
-              </label>
-              <textarea
-                name="detailedContent"
-                value={formData.detailedContent}
-                onChange={handleChange}
-                rows={5}
-                className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0 resize-y"
-                placeholder="Write your content here (e.g. <h2>Section Heading</h2><p>...</p>)"
-              />
-            </div>
+            <>
+              <div className="space-y-1">
+                <label className="text-xs text-[#6B7280] uppercase tracking-wider">
+                  Detailed Content (Intro / Overview)
+                </label>
+                <textarea
+                  name="detailedContent"
+                  value={formData.detailedContent}
+                  onChange={handleChange}
+                  rows={4}
+                  className="w-full bg-[#F8F6FF] border border-zinc-200 text-[#111111] rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-0 resize-y"
+                  placeholder="Write detailed overview paragraphs for this service..."
+                />
+              </div>
+
+              {/* Dynamic Alternating Content Sections (Image + Heading + Paragraphs) */}
+              <div className="space-y-3 pt-2 border-t border-zinc-200">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <label className="text-xs font-bold text-[#34236C] uppercase tracking-wider block">
+                      Content Sections (Image + Paragraphs)
+                    </label>
+                    <p className="text-[11px] text-[#6B7280]">
+                      Displayed as alternating image &amp; text sections on the service page.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={addContentSection}
+                    className="px-3 py-1.5 rounded-lg bg-[#F2E8FF] hover:bg-[#e5d5ff] text-[#34236C] text-xs font-semibold transition-colors whitespace-nowrap"
+                  >
+                    + Add Section
+                  </button>
+                </div>
+
+                {(formData.contentSections || []).map((sec: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-zinc-200 bg-[#F8F6FF]/60 p-4 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#34236C]">
+                        Section #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeContentSection(idx)}
+                        className="text-xs text-red-600 hover:underline font-medium"
+                      >
+                        Remove
+                      </button>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={sec.heading || ""}
+                      onChange={(e) =>
+                        updateContentSection(idx, "heading", e.target.value)
+                      }
+                      placeholder="Section heading (e.g. Leading Web Development Company in Kerala)"
+                      className="w-full bg-white border border-zinc-200 text-[#111111] rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-0"
+                    />
+
+                    <textarea
+                      rows={4}
+                      value={sec.body || ""}
+                      onChange={(e) =>
+                        updateContentSection(idx, "body", e.target.value)
+                      }
+                      placeholder="Write paragraphs for this section..."
+                      className="w-full bg-white border border-zinc-200 text-[#111111] rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-0 resize-y"
+                    />
+
+                    <div className="flex flex-col sm:flex-row gap-2 items-center">
+                      <input
+                        type="text"
+                        value={sec.image || ""}
+                        onChange={(e) =>
+                          updateContentSection(idx, "image", e.target.value)
+                        }
+                        placeholder="Section image URL or upload..."
+                        className="flex-1 w-full bg-white border border-zinc-200 text-[#111111] rounded-lg px-3.5 py-2 text-xs focus:outline-none focus:ring-0"
+                      />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleSectionImageUpload(e, idx)}
+                        className="hidden"
+                        id={`service-sec-img-${idx}`}
+                      />
+                      <label
+                        htmlFor={`service-sec-img-${idx}`}
+                        className="px-3.5 py-2 bg-[#F2E8FF] hover:bg-[#e5d5ff] border border-[#34236C]/15 text-[#34236C] font-medium rounded-lg text-xs cursor-pointer transition-colors whitespace-nowrap"
+                      >
+                        Upload Image
+                      </label>
+                    </div>
+
+                    {sec.image && (
+                      <img
+                        src={sec.image}
+                        alt={sec.heading || `Section ${idx + 1}`}
+                        className="h-24 w-auto rounded-lg object-cover border border-zinc-200 bg-white"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
           )}
 
           {type === "works" && (
