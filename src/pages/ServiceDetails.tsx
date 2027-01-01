@@ -266,9 +266,9 @@ const ServiceDetails = () => {
                   <Link
                     key={work._id}
                     to={`/work/${work._id}`}
-                    className="group block rounded-[22px] bg-[#140A1E] p-5 text-white overflow-hidden hover:shadow-[0_18px_40px_-14px_rgba(52,35,108,0.45)] transition-all duration-300"
+                    className="group block rounded-[22px] bg-white border border-zinc-200/80 p-5 text-[#111111] overflow-hidden hover:border-[#6A00FF]/40 hover:shadow-[0_18px_40px_-14px_rgba(52,35,108,0.16)] transition-all duration-300"
                   >
-                    <div className="aspect-[16/11] w-full overflow-hidden rounded-xl bg-black/30 mb-5 flex items-center justify-center">
+                    <div className="aspect-[16/11] w-full overflow-hidden rounded-xl bg-white mb-5 flex items-center justify-center">
                       <img
                         src={work.image}
                         alt={work.title}
@@ -277,15 +277,15 @@ const ServiceDetails = () => {
                       />
                     </div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <h3 className="font-display text-xl font-medium text-white group-hover:text-[#FFD500] transition-colors line-clamp-1">
+                      <h3 className="font-display text-xl font-medium text-[#111111] group-hover:text-[#6A00FF] transition-colors line-clamp-1">
                         {work.title}
                       </h3>
-                      <span className="w-7 h-7 rounded-full bg-white text-[#111111] flex items-center justify-center shrink-0 group-hover:bg-[#FFD500] transition-colors">
+                      <span className="w-7 h-7 rounded-full bg-[#F2E8FF] text-[#34236C] flex items-center justify-center shrink-0 group-hover:bg-[#34236C] group-hover:text-white transition-colors">
                         <ArrowRight className="w-3.5 h-3.5 -rotate-45" />
                       </span>
                     </div>
                     {work.category && (
-                      <span className="inline-block px-3 py-1 rounded-full border border-white/25 text-[10px] font-semibold uppercase tracking-wider text-white/85">
+                      <span className="inline-block px-3 py-1 rounded-full border border-zinc-200 text-[10px] font-semibold uppercase tracking-wider text-[#4B5563]">
                         {work.category}
                       </span>
                     )}
